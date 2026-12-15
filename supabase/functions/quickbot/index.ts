@@ -62,7 +62,10 @@ serve(async (req: Request) => {
     return json({ error: "Send a message to QuickBot first." }, 400);
   }
 
-  let geminiResponse: Response;\n  try {\n    geminiResponse = await fetch(\n    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+  let geminiResponse: Response;
+  try {
+    geminiResponse = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
     {
       method: "POST",
       headers: {
@@ -79,7 +82,13 @@ serve(async (req: Request) => {
         generationConfig: { temperature: 0.7, maxOutputTokens: 700 },
       }),
     },
-    );\n  } catch (error) {\n    console.error("Gemini network request failed:", error);\n    return json({ error: "QuickBot cannot reach the Gemini API. Check the function network and GEMINI_API_KEY secret." }, 502);\n  }\n\n  const result = await geminiResponse.json().catch(() => ({}));
+    );
+  } catch (error) {
+    console.error("Gemini network request failed:", error);
+    return json({ error: "QuickBot cannot reach the Gemini API. Check the function network and GEMINI_API_KEY secret." }, 502);
+  }
+
+  const result = await geminiResponse.json().catch(() => ({}));
   if (!geminiResponse.ok) {
     console.error("Gemini request failed:", geminiResponse.status, result?.error?.message);
     return json({ error: "QuickBot couldn't answer just now. Please try again later." }, 502);
