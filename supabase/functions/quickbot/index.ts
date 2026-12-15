@@ -21,7 +21,7 @@ serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Use POST." }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   const geminiKey = Deno.env.get("GEMINI_API_KEY");
   if (!supabaseUrl || !anonKey || !geminiKey) {
     return json({ error: "QuickBot is not configured on the server yet." }, 500);
@@ -33,10 +33,16 @@ serve(async (req: Request) => {
   }
 
   // Verify the caller's access token with Supabase Auth before using Gemini.
-  const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
-    headers: { apikey: anonKey, Authorization: authorization },
-  });
-  if (!authResponse.ok) return json({ error: "Your session is invalid. Please sign in again." }, 401);
+  let authResponse: Response;
+  try {
+    authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: anonKey, Authorization: authorization },
+    });
+  } catch (error) {
+    console.error("Supabase Auth verification request failed:", error);
+    return json({ error: "QuickBot cannot reach Supabase Auth right now. Check the Supabase project URL and network." }, 502);
+  }
+  if (!authResponse.ok) return json({ error: "Your session is invalid or expired. Please sign in again." }, 401);
 
   let body: { messages?: Array<{ role?: string; content?: string }> };
   try {
@@ -56,8 +62,7 @@ serve(async (req: Request) => {
     return json({ error: "Send a message to QuickBot first." }, 400);
   }
 
-  const geminiResponse = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+  let geminiResponse: Response;\n  try {\n    geminiResponse = await fetch(\n    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
     {
       method: "POST",
       headers: {
@@ -74,9 +79,7 @@ serve(async (req: Request) => {
         generationConfig: { temperature: 0.7, maxOutputTokens: 700 },
       }),
     },
-  );
-
-  const result = await geminiResponse.json().catch(() => ({}));
+    );\n  } catch (error) {\n    console.error("Gemini network request failed:", error);\n    return json({ error: "QuickBot cannot reach the Gemini API. Check the function network and GEMINI_API_KEY secret." }, 502);\n  }\n\n  const result = await geminiResponse.json().catch(() => ({}));
   if (!geminiResponse.ok) {
     console.error("Gemini request failed:", geminiResponse.status, result?.error?.message);
     return json({ error: "QuickBot couldn't answer just now. Please try again later." }, 502);
