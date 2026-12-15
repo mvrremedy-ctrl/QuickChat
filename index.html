@@ -51,53 +51,139 @@
   <script>
   (() => {
     const client = window.supabase.createClient(QUICKCHAT_SUPABASE_URL, QUICKCHAT_SUPABASE_ANON_KEY);
-    const authScreen = document.getElementById("authScreen");
-    const authForm = document.getElementById("authForm");
-    const authError = document.getElementById("authError");
-    const emailInput = document.getElementById("authEmail");
-    const passwordInput = document.getElementById("authPassword");
-    function showSignedIn(user){ authScreen.hidden=true; document.getElementById("app").hidden=false; document.getElementById("accountEmail").textContent=user.email||"Signed in"; }
-    function showSignedOut(){ document.getElementById("app").hidden=true; authScreen.hidden=false; }
-    authForm.addEventListener("submit", async e=>{ e.preventDefault(); authError.textContent="Signing in…"; const {error}=await client.auth.signInWithPassword({email:emailInput.value.trim(),password:passwordInput.value}); authError.textContent=error?error.message:""; });
-    document.getElementById("signUpBtn").addEventListener("click", async()=>{ const email=emailInput.value.trim(); const password=passwordInput.value; if(!email){authError.textContent="Please enter your email address first.";emailInput.focus();return;} if(!password || password.length<6){authError.textContent="Please enter a password with at least 6 characters.";passwordInput.focus();return;} authError.textContent="Creating account…"; const {data,error}=await client.auth.signUp({email,password}); authError.textContent=error?error.message:(data.session?"Account created!":"Check your email to confirm your account, then sign in."); });
-    document.getElementById("signOutBtn").addEventListener("click", async()=>{ await client.auth.signOut(); });
-    client.auth.onAuthStateChange((_event,session)=>{ if(session?.user) showSignedIn(session.user); else showSignedOut(); });
-    const demo = [
-      {id:"maya",name:"Maya Chen",initial:"M",color:"",status:"Online",time:"now",preview:"That sounds great! 💜",messages:[["them","Hey! Welcome to QuickChat 👋","10:24"],["mine","Thank you! The new app looks beautiful.","10:25"],["them","That sounds great! 💜","10:26"]]},
-      {id:"alex",name:"Alex Morgan",initial:"A",status:"Online",time:"2m",preview:"See you tomorrow!",messages:[["them","Are we still meeting tomorrow?","09:40"],["mine","Absolutely. See you tomorrow!","09:42"]]},
-      {id:"sophia",name:"Sophia Lee",initial:"S",status:"Last seen recently",time:"1h",preview:"I sent you the photos.",messages:[["them","I sent you the photos.","Yesterday"]]}
-    ];
-    let active = "maya";
     const $ = id => document.getElementById(id);
-    const storeKey = "quickchat_demo_messages";
-    try { const saved = JSON.parse(localStorage.getItem(storeKey)||"{}"); demo.forEach(p=>{if(Array.isArray(saved[p.id]))p.messages=saved[p.id]}); } catch {}
-    const current = () => demo.find(p=>p.id===active);
+    const authScreen=$("authScreen"), authError=$("authError"), emailInput=$("authEmail"), passwordInput=$("authPassword");
+    let user=null, chats=[], activeId=null, messageChannel=null, loading=false;
+
+    function showSignedOut(){ user=null; $("app").hidden=true; authScreen.hidden=false; }
+    function showSignedIn(u){ user=u; authScreen.hidden=true; $("app").hidden=false; $("accountEmail").textContent=u.email||"Signed in"; }
+
+    $("authForm").addEventListener("submit",async e=>{
+      e.preventDefault(); const email=emailInput.value.trim(), password=passwordInput.value;
+      if(!email||password.length<6){authError.textContent="Enter a valid email and password (at least 6 characters).";return;}
+      authError.textContent="Signing in…";
+      const {error}=await client.auth.signInWithPassword({email,password});
+      authError.textContent=error?error.message:"";
+    });
+    $("signUpBtn").addEventListener("click",async()=>{
+      const email=emailInput.value.trim(),password=passwordInput.value;
+      if(!email){authError.textContent="Please enter your email address first.";emailInput.focus();return;}
+      if(password.length<6){authError.textContent="Password must be at least 6 characters.";passwordInput.focus();return;}
+      authError.textContent="Creating account…";
+      const {data,error}=await client.auth.signUp({email,password});
+      authError.textContent=error?error.message:(data.session?"Account created!":"Check your email to confirm your account, then sign in.");
+    });
+    $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();});
+    client.auth.onAuthStateChange((event,session)=>{
+      if(session?.user){showSignedIn(session.user); if(event==="SIGNED_IN"||event==="INITIAL_SESSION") setTimeout(loadChats,0);}
+      else {if(messageChannel)client.removeChannel(messageChannel);messageChannel=null;chats=[];activeId=null;showSignedOut();}
+    });
+
+    // Add a simple username-based new-chat control.
+    const newChat=document.createElement("div");
+    newChat.style.cssText="display:flex;gap:7px;padding:0 16px 12px";
+    newChat.innerHTML='<input id="newChatName" placeholder="Find username…" style="min-width:0;flex:1;background:#1d172b;border:1px solid #30263f;border-radius:11px;padding:10px;color:#fff"><button id="newChatBtn" style="border:0;border-radius:11px;padding:0 12px;background:#8956df;color:#fff;font-weight:700">＋</button>';
+    $("people").before(newChat);
+    $("newChatBtn").addEventListener("click",startChat);
+    $("newChatName").addEventListener("keydown",e=>{if(e.key==="Enter")startChat();});
+
+    function initials(name){return (name||"?").trim().slice(0,1).toUpperCase();}
+    function timeLabel(value){return new Date(value).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});}
+    async function loadChats(){
+      if(!user)return;
+      $("people").innerHTML='<div class="notice">Loading your conversations…</div>';
+      const {data:members,error:mErr}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);
+      if(mErr){$("people").textContent="Could not load chats: "+mErr.message;return;}
+      const ids=[...new Set((members||[]).map(x=>x.conversation_id))];
+      if(!ids.length){chats=[];activeId=null;renderPeople();renderEmpty();return;}
+      const [{data:conversations,error:cErr},{data:participants,error:pErr}]=await Promise.all([
+        client.from("conversations").select("id,created_at").in("id",ids),
+        client.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids)
+      ]);
+      if(cErr||pErr){$("people").textContent="Could not load conversations: "+(cErr||pErr).message;return;}
+      const peerIds=[...new Set((participants||[]).filter(x=>x.user_id!==user.id).map(x=>x.user_id))];
+      let profiles=[];
+      if(peerIds.length){const result=await client.from("profiles").select("id,username").in("id",peerIds);if(result.error){$("people").textContent="Could not load profiles: "+result.error.message;return;}profiles=result.data||[];}
+      chats=(conversations||[]).map(conv=>{
+        const peer=(participants||[]).find(x=>x.conversation_id===conv.id&&x.user_id!==user.id);
+        const profile=profiles.find(x=>x.id===peer?.user_id);
+        return {id:conv.id,name:profile?.username||"QuickChat user",initial:initials(profile?.username),created_at:conv.created_at,preview:"No messages yet",time:""};
+      }).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      renderPeople();
+      if(activeId&&!chats.some(x=>x.id===activeId))activeId=null;
+      if(!activeId&&chats.length)activeId=chats[0].id;
+      if(activeId)await openChat(activeId);else renderEmpty();
+    }
     function renderPeople(){
-      const q=$("search").value.toLowerCase();
-      $("people").innerHTML="";
-      demo.filter(p=>p.name.toLowerCase().includes(q)||p.preview.toLowerCase().includes(q)).forEach(p=>{
-        const b=document.createElement("button");b.className="person"+(p.id===active?" active":"");b.innerHTML='<div class="avatar">'+p.initial+'</div><div class="person-info"><div class="person-top"><span class="person-name"></span><span class="time"></span></div><div class="preview"></div></div>';
-        b.querySelector(".person-name").textContent=p.name;b.querySelector(".time").textContent=p.time;b.querySelector(".preview").textContent=p.preview;b.onclick=()=>select(p.id);$("people").append(b);
+      const q=$("search").value.toLowerCase();$("people").innerHTML="";
+      const visible=chats.filter(p=>p.name.toLowerCase().includes(q)||p.preview.toLowerCase().includes(q));
+      if(!visible.length){$("people").innerHTML='<div class="notice">No chats yet. Search a username above to start one.</div>';return;}
+      visible.forEach(p=>{
+        const b=document.createElement("button");b.className="person"+(p.id===activeId?" active":"");
+        const av=document.createElement("div");av.className="avatar";av.textContent=p.initial;
+        const info=document.createElement("div");info.className="person-info";
+        const top=document.createElement("div");top.className="person-top";
+        const name=document.createElement("span");name.className="person-name";name.textContent=p.name;
+        const time=document.createElement("span");time.className="time";time.textContent=p.time;
+        const preview=document.createElement("div");preview.className="preview";preview.textContent=p.preview;
+        top.append(name,time);info.append(top,preview);b.append(av,info);b.onclick=()=>openChat(p.id);$("people").append(b);
       });
     }
-    function renderMessages(){
-      const p=current();$("headName").textContent=p.name;$("headAvatar").textContent=p.initial;$("headStatus").textContent="● "+p.status;
-      $("messages").innerHTML='<div class="day">TODAY</div>';
-      p.messages.forEach(m=>{const el=document.createElement("div");el.className="bubble"+(m[0]==="mine"?" mine":"");const body=document.createElement("span");body.textContent=m[1];const time=document.createElement("small");time.textContent=m[2];el.append(body,time);$("messages").append(el)});
-      $("messages").scrollTop=$("messages").scrollHeight;
+    function renderEmpty(){
+      $("headName").textContent="QuickChat";$("headAvatar").textContent="Q";$("headStatus").textContent="● Ready";
+      $("messages").innerHTML='<div class="welcome"><div class="big">💜</div><h1>Your chats start here</h1><p>Search for someone’s username above to start a private conversation.</p></div>';
+      $("composer").hidden=true;
     }
-    function select(id){active=id;renderPeople();renderMessages();$("app").classList.add("show-chat");}
+    async function openChat(id){
+      activeId=id;renderPeople();$("app").classList.add("show-chat");$("composer").hidden=false;
+      const chat=chats.find(x=>x.id===id);if(!chat)return;
+      $("headName").textContent=chat.name;$("headAvatar").textContent=chat.initial;$("headStatus").textContent="● QuickChat";
+      $("messages").innerHTML='<div class="day">LOADING MESSAGES…</div>';
+      if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}
+      await loadMessages(id);
+      messageChannel=client.channel("messages-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+id},payload=>{
+        if(activeId===id)appendMessage(payload.new);
+        const item=chats.find(x=>x.id===id);if(item){item.preview=payload.new.content;item.time=timeLabel(payload.new.created_at);renderPeople();}
+      }).subscribe();
+    }
+    function appendMessage(m){
+      const el=document.createElement("div");el.className="bubble"+(m.sender_id===user.id?" mine":"");
+      const body=document.createElement("span");body.textContent=m.content;
+      const time=document.createElement("small");time.textContent=timeLabel(m.created_at);
+      el.append(body,time);$("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;
+    }
+    async function loadMessages(id){
+      const {data,error}=await client.from("messages").select("id,sender_id,content,created_at").eq("conversation_id",id).order("created_at",{ascending:true});
+      if(error){$("messages").textContent="Could not load messages: "+error.message;return;}
+      $("messages").innerHTML="";
+      if(!data?.length){$("messages").innerHTML='<div class="welcome"><div class="big">👋</div><h1>Say hello!</h1><p>This is the beginning of your conversation.</p></div>';return;}
+      data.forEach(appendMessage);
+    }
+    async function startChat(){
+      const username=$("newChatName").value.trim();if(!username)return;
+      $("newChatBtn").disabled=true;$("newChatBtn").textContent="…";
+      const {data:matches,error}=await client.from("profiles").select("id,username").ilike("username",username).neq("id",user.id).limit(1);
+      if(error){alert("Could not search users: "+error.message);}
+      else if(!matches?.length){alert("No user found. Ask them to create an account first and check their username.");}
+      else{
+        const {data:conversationId,error:createError}=await client.rpc("create_direct_conversation",{other_user_id:matches[0].id});
+        if(createError)alert("Could not start chat: "+createError.message);
+        else{$("newChatName").value="";await loadChats();await openChat(conversationId);}
+      }
+      $("newChatBtn").disabled=false;$("newChatBtn").textContent="＋";
+    }
+    $("composer").addEventListener("submit",async e=>{
+      e.preventDefault();const input=$("messageInput"),content=input.value.trim();if(!content||!activeId||!user)return;
+      input.disabled=true;
+      const {error}=await client.from("messages").insert({conversation_id:activeId,sender_id:user.id,content});
+      input.disabled=false;
+      if(error){alert("Message not sent: "+error.message);return;}
+      input.value="";
+    });
     $("search").addEventListener("input",renderPeople);
     $("back").onclick=()=>$("app").classList.remove("show-chat");
-    $("composer").addEventListener("submit",e=>{
-      e.preventDefault();const input=$("messageInput"),value=input.value.trim();if(!value)return;
-      const p=current();const now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-      p.messages.push(["mine",value,now]);p.preview=value;p.time="now";input.value="";
-      try{localStorage.setItem(storeKey,JSON.stringify(Object.fromEntries(demo.map(x=>[x.id,x.messages]))))}catch{}
-      renderMessages();renderPeople();
-    });
-    renderPeople();renderMessages();
-    if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    renderEmpty();
+    if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   })();
   </script>
 </body>
