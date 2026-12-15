@@ -26,7 +26,7 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
 .searchwrap{padding:0 14px 16px}.searchwrap input{width:100%;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:white;outline:none}
 .section{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--muted);padding:5px 20px 12px}
 .newchat{display:flex;gap:7px;padding:0 14px 14px}.newchat input{min-width:0;flex:1;padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;color:white}.newchat button{border:0;border-radius:11px;background:var(--purple);color:white;padding:0 14px;font-weight:800}
-.people{padding:0 8px;overflow:auto;flex:1}.person{width:100%;display:flex;gap:11px;align-items:center;text-align:left;padding:12px;border:0;border-radius:12px;background:transparent;color:inherit}.person.active,.person:hover{background:#261e34}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#8b68c5,#3a2b50);font-weight:800}.personinfo{min-width:0;flex:1}.personname{font-weight:700;font-size:13px}.preview{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.people{padding:0 8px;overflow:auto;flex:1}.person{width:100%;display:flex;gap:11px;align-items:center;text-align:left;padding:12px;border:0;border-radius:12px;background:transparent;color:inherit}.person.active,.person:hover{background:#261e34}.botperson{border:1px solid #493568;background:linear-gradient(110deg,#251a38,#171222);margin-bottom:10px}.botperson .avatar{background:linear-gradient(145deg,#bd91ff,#7040c9)}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#8b68c5,#3a2b50);font-weight:800}.personinfo{min-width:0;flex:1}.personname{font-weight:700;font-size:13px}.preview{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .foot{border-top:1px solid var(--line);padding:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}.foot span{overflow-wrap:anywhere}.foot button{border:1px solid var(--line);background:#211a2d;color:#eee;padding:8px 10px;border-radius:10px}
 .chat{display:flex;flex-direction:column}.chathead{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}.chathead .meta{flex:1}.chathead strong{display:block}.chathead small{color:var(--muted)}.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:25px clamp(14px,4vw,45px)}.welcome{margin:auto;text-align:center;max-width:400px;padding:30px}.welcome .emoji{font-size:44px}.welcome h2{font-size:22px;margin:12px 0 5px}.welcome p{font-size:13px;color:var(--muted)}
 .bubble{max-width:min(78%,500px);padding:11px 14px;border-radius:16px;background:#251e31;border:1px solid #3a3048;align-self:flex-start;overflow-wrap:anywhere;font-size:13px}.bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#7650bd,#6540a7);border:0;border-bottom-right-radius:5px}.bubble time{display:block;text-align:right;font-size:9px;opacity:.7;margin-top:4px}
@@ -50,7 +50,7 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
  <aside class="panel sidebar">
   <div class="brand"><div class="logo">Q</div><div><strong>QuickChat</strong><small>Connect. Chat. Stay close.</small></div></div>
   <div class="searchwrap"><input id="search" placeholder="Search your chats…" autocomplete="off"></div>
-  <div class="section">YOUR CONVERSATIONS</div>
+  <div class="section">QUICKCHAT AI</div>\n  <button class="person botperson" id="quickBot" type="button"><div class="avatar">✦</div><div class="personinfo"><div class="personname">QuickBot</div><div class="preview">Your AI assistant · Ask anything</div></div></button>\n  <div class="section">YOUR CONVERSATIONS</div>
   <div class="newchat"><input id="username" placeholder="Find username…" autocomplete="off"><button id="newChat" type="button">＋</button></div>
   <div class="people" id="people"><div class="notice">Your conversations will appear here.</div></div>
   <div class="foot"><span id="signedEmail">Signed in</span><button id="signOut" type="button">Sign out</button></div>
@@ -67,7 +67,7 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
 (()=>{
  const $=id=>document.getElementById(id);
  const authScreen=$("authScreen"),app=$("app"),authStatus=$("authStatus");
- let client=null,user=null,chats=[],activeId=null,channel=null,authReady=false;
+ let client=null,user=null,chats=[],activeId=null,channel=null,authReady=false;\n const botHistory=[];
  const say=(message,good=false)=>{authStatus.textContent=message;authStatus.className="status"+(good?" good":"");};
  function enter(u){
   if(!u)return;
@@ -110,7 +110,7 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
   try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user)enter(data.session.user);}
   catch(error){fail("Session check failed",error);}
  }
- function initials(s){return (s||"?").trim().slice(0,1).toUpperCase();}
+ function initials(s){return (s||"?").trim().slice(0,1).toUpperCase();}\n function appendBotBubble(content,mine=false){const el=document.createElement("div");el.className="bubble"+(mine?" mine":"");const body=document.createElement("span");body.textContent=content;const time=document.createElement("time");time.textContent=timeLabel(new Date().toISOString());el.append(body,time);$("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;}\n function openQuickBot(){activeId="quickbot";app.classList.add("chat-open");if(channel){client.removeChannel(channel);channel=null;}$("chatName").textContent="QuickBot";$("chatAvatar").textContent="✦";$("chatStatus").textContent="AI assistant · English and Khmer";$("composer").hidden=false;$("message").placeholder="Ask QuickBot anything…";$("messages").innerHTML="";if(!botHistory.length){const welcome=document.createElement("div");welcome.className="welcome";welcome.innerHTML='<div class="emoji">🤖</div><h2>Hi! I’m QuickBot</h2><p>Your AI assistant in QuickChat. Ask me a question, get help writing, or translate between Khmer and English.</p>';$("messages").append(welcome);}else botHistory.forEach(m=>appendBotBubble(m.content,m.role==="user"));}\n async function sendToQuickBot(content){botHistory.push({role:"user",content});appendBotBubble(content,true);const waiting=document.createElement("div");waiting.className="notice";waiting.textContent="QuickBot is thinking…";$("messages").append(waiting);$("messages").scrollTop=$("messages").scrollHeight;try{const {data,error}=await client.functions.invoke("quickbot",{body:{messages:botHistory.slice(-12)}});if(error)throw error;if(!data?.reply)throw new Error(data?.error||"No reply received.");botHistory.push({role:"model",content:data.reply});waiting.remove();appendBotBubble(data.reply,false);}catch(error){waiting.textContent="QuickBot error: "+(error.message||String(error))+" — please try again.";}}
  function timeLabel(s){return new Date(s).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}
  async function loadChats(){
   if(!user||!client)return;
@@ -163,11 +163,11 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
   }catch(error){alert(error.message||String(error));}
   finally{button.disabled=false;button.textContent="＋";}
  }
- $("newChat").addEventListener("click",startChat);$("username").addEventListener("keydown",e=>{if(e.key==="Enter")startChat();});
+ $("quickBot").addEventListener("click",openQuickBot);\n $("newChat").addEventListener("click",startChat);$("username").addEventListener("keydown",e=>{if(e.key==="Enter")startChat();});
  $("search").addEventListener("input",renderPeople);$("back").addEventListener("click",()=>app.classList.remove("chat-open"));
  $("composer").addEventListener("submit",async e=>{
   e.preventDefault();const input=$("message"),content=input.value.trim();if(!content||!activeId||!user)return;
-  input.disabled=true;try{const {error}=await client.from("messages").insert({conversation_id:activeId,sender_id:user.id,content});if(error)throw error;input.value="";}catch(error){alert("Message not sent: "+(error.message||error));}finally{input.disabled=false;input.focus();}
+  input.disabled=true;try{if(activeId==="quickbot"){input.value="";await sendToQuickBot(content);}else{const {error}=await client.from("messages").insert({conversation_id:activeId,sender_id:user.id,content});if(error)throw error;input.value="";}}catch(error){alert("Message not sent: "+(error.message||error));}finally{input.disabled=false;input.focus();}
  });
  init();
  if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(reg=>reg.update())).catch(()=>{});window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
