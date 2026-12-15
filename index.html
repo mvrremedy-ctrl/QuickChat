@@ -34,26 +34,68 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
 .notice{padding:12px;margin:10px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 @media(max-width:760px){#app{display:block;padding:0}.panel{border:0;border-radius:0;min-height:100dvh}.chat{display:none}#app.chat-open .sidebar{display:none}#app.chat-open .chat{display:flex}.back{display:inline-block!important}.foot{padding-bottom:max(14px,env(safe-area-inset-bottom))}.composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
 .back{display:none;background:#251e31;color:white;border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+
+/* QuickChat visual refresh */
+:root{--bg:#090710;--panel:#12101b;--panel2:#1b1727;--line:#30263f;--text:#fbf9ff;--muted:#aaa1ba;--purple:#a477ff;--green:#62d6a0}
+body{background:radial-gradient(ellipse at 12% 8%,#38205b 0,transparent 36%),radial-gradient(ellipse at 92% 88%,#21133c 0,transparent 35%),var(--bg)}
+.auth{padding:28px;position:relative;overflow:hidden}
+.auth-shell{width:min(100%,980px);display:grid;grid-template-columns:1fr minmax(330px,410px);align-items:center;gap:clamp(28px,6vw,76px)}
+.auth-story{padding:22px 0 22px 24px}
+.brand-mark{width:76px;height:76px;padding:14px;border-radius:25px;background:linear-gradient(145deg,#c7a7ff,#7040d5);color:white;box-shadow:0 15px 45px #7548c766}
+.brand-mark svg{width:100%;height:100%}.eyebrow{margin-top:36px;color:#c4a8ff;font-size:10px;font-weight:850;letter-spacing:2.5px}
+.auth-story h1{font-size:clamp(38px,5vw,58px);line-height:1.05;letter-spacing:-2px;margin:14px 0}.auth-story h1 span{color:#b995ff}
+.auth-story>p{max-width:390px;color:#b7adc7;font-size:15px;line-height:1.8}
+.auth-points{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}.auth-points span{font-size:11px;color:#ded3f1;background:#ffffff0b;border:1px solid #ffffff17;border-radius:30px;padding:9px 12px}
+.auth-card{width:100%;padding:clamp(22px,4vw,34px);background:linear-gradient(155deg,#1b1627,#100d18);border:1px solid #443454;border-radius:26px;box-shadow:0 28px 90px #0009}
+.auth-heading{display:flex;align-items:center;gap:13px;margin-bottom:25px}.auth-heading .logo{flex:none}.auth-heading h2{font-size:21px;margin:0 0 3px}.auth-heading .sub{margin:0;font-size:12px}
+.field-label{display:block;margin:14px 0 5px;color:#bdb2ce;font-size:10px;font-weight:800;letter-spacing:1.2px}
+.field{margin:0;padding:14px 15px;background:#0e0b16;border-color:#3a3049;border-radius:13px}.field:focus{border-color:#b28bff;box-shadow:0 0 0 3px #a477ff20}
+.password-wrap{position:relative}.password-wrap .field{padding-right:66px}.password-wrap button{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#c5a8ff;font-size:12px;font-weight:700}
+.actions{flex-direction:column;margin-top:22px}.actions .btn{width:100%;padding:14px}.btn{background:linear-gradient(110deg,#a477ff,#7847d1);box-shadow:0 8px 24px #7847d133}.btn span{float:right}.btn.secondary{background:#211a2e;box-shadow:none;border:1px solid #40334f}.auth-terms{margin:20px 0 0;text-align:center;color:#837990;font-size:10px}
+.status{margin-top:12px}
+@media(max-width:760px){.auth{padding:18px;min-height:100dvh}.auth-shell{grid-template-columns:1fr;gap:18px;max-width:430px}.auth-story{padding:6px 4px 0}.brand-mark{width:54px;height:54px;border-radius:18px;padding:10px}.eyebrow{margin-top:18px;font-size:9px}.auth-story h1{font-size:34px;margin:8px 0}.auth-story>p{font-size:12px;line-height:1.55;margin:8px 0}.auth-points{margin-top:12px;gap:6px}.auth-points span{font-size:9px;padding:7px 9px}.auth-card{padding:22px;border-radius:22px}.auth-heading{margin-bottom:12px}}
+/* Settings and theme */
+.foot{flex-wrap:wrap}.foot button{white-space:nowrap}.settings-panel{position:fixed;inset:0;z-index:20;background:#05040acc;display:grid;place-items:center;padding:18px}.settings-card{width:min(100%,420px);padding:24px;background:#171222;border:1px solid #49385e;border-radius:22px;box-shadow:0 25px 90px #000b}.settings-card h2{margin:0 0 5px}.settings-card p{color:var(--muted);font-size:12px}.settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0}.settings-row select{background:#251d33;color:white;border:1px solid #4a3b5c;border-radius:10px;padding:10px}.settings-actions{display:flex;gap:10px}.settings-actions button{flex:1}
+body[data-theme="midnight"]{--bg:#080b14;--panel:#101725;--panel2:#192235;--line:#2c3b55;--purple:#6e9cff}
+body[data-theme="rose"]{--bg:#120910;--panel:#20121e;--panel2:#2c1a2a;--line:#4c3047;--purple:#e47dbb}
+body[data-theme="ocean"]{--bg:#061014;--panel:#0d1c22;--panel2:#142a32;--line:#284650;--purple:#45b8c9}
+@media(prefers-reduced-motion:no-preference){.auth-card,.auth-story{animation:rise .55s ease both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
+
 </style>
 </head>
 <body>
 <section class="screen auth" id="authScreen">
- <form class="auth-card" id="authForm">
-  <div class="logo">Q</div><h1>Welcome to QuickChat</h1><p class="sub">Sign in to continue or create your free account.</p>
-  <input class="field" id="email" type="email" placeholder="Email address" autocomplete="email" required>
-  <input class="field" id="password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6" required>
-  <div class="actions"><button class="btn" id="signIn" type="submit">Sign in</button><button class="btn secondary" id="signUp" type="button">Create account</button></div>
-  <div class="status" id="authStatus" role="status" aria-live="polite"></div>
- </form>
+ <div class="auth-shell">
+  <div class="auth-story">
+   <div class="brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 12h40a7 7 0 0 1 7 7v24a7 7 0 0 1-7 7H34L18 61v-11h-6a7 7 0 0 1-7-7V19a7 7 0 0 1 7-7Z" fill="currentColor"/><circle cx="21" cy="31" r="3.5" fill="#211431"/><circle cx="32" cy="31" r="3.5" fill="#211431"/><circle cx="43" cy="31" r="3.5" fill="#211431"/></svg></div>
+   <div class="eyebrow">YOUR SPACE. YOUR PEOPLE.</div>
+   <h1>Good conversations<br><span>start here.</span></h1>
+   <p>Stay close to the people who matter. Simple, private conversations with a little help from QuickBot.</p>
+   <div class="auth-points"><span>✦ Real-time chats</span><span>✦ Your AI companion</span><span>✦ Made for everyone</span></div>
+  </div>
+  <form class="auth-card" id="authForm">
+   <div class="auth-heading"><div class="logo">Q</div><div><h2>Welcome back</h2><p class="sub">Sign in or create your free account.</p></div></div>
+   <label class="field-label" for="email">EMAIL ADDRESS</label>
+   <input class="field" id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+   <label class="field-label" for="password">PASSWORD</label>
+   <div class="password-wrap"><input class="field" id="password" type="password" placeholder="At least 6 characters" autocomplete="current-password" minlength="6" required><button type="button" id="togglePassword" aria-label="Show password">Show</button></div>
+   <div class="actions"><button class="btn" id="signIn" type="submit">Sign in <span>→</span></button><button class="btn secondary" id="signUp" type="button">Create account</button></div>
+   <div class="status" id="authStatus" role="status" aria-live="polite"></div>
+   <p class="auth-terms">By continuing, you agree to use QuickChat respectfully.</p>
+  </form>
+ </div>
 </section>
 <main id="app" hidden>
+ <div class="settings-panel" id="settingsPanel" hidden><section class="settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h2 id="settingsTitle">QuickChat settings</h2><p>Make your space feel like yours.</p><div class="settings-row"><div><strong>Account</strong><p id="settingsEmail"></p></div></div><div class="settings-row"><label for="themeSelect">App theme</label><select id="themeSelect"><option value="purple">Purple night</option><option value="midnight">Midnight blue</option><option value="rose">Rose dusk</option><option value="ocean">Ocean teal</option></select></div><div class="settings-actions"><button class="btn secondary" id="closeSettings" type="button">Close</button><button class="btn" id="saveSettings" type="button">Apply theme</button></div></section></div>
  <aside class="panel sidebar">
   <div class="brand"><div class="logo">Q</div><div><strong>QuickChat</strong><small>Connect. Chat. Stay close.</small></div></div>
   <div class="searchwrap"><input id="search" placeholder="Search your chats…" autocomplete="off"></div>
-  <div class="section">QUICKCHAT AI</div>\n  <button class="person botperson" id="quickBot" type="button"><div class="avatar">✦</div><div class="personinfo"><div class="personname">QuickBot</div><div class="preview">Your AI assistant · Ask anything</div></div></button>\n  <div class="section">YOUR CONVERSATIONS</div>
-  <div class="newchat"><input id="username" placeholder="Find username…" autocomplete="off"><button id="newChat" type="button">＋</button></div>
+  <div class="section">QUICKCHAT AI</div>
+  <button class="person botperson" id="quickBot" type="button"><div class="avatar">✦</div><div class="personinfo"><div class="personname">QuickBot</div><div class="preview">Your AI assistant · Ask anything</div></div></button>
+  <div class="section">YOUR CONVERSATIONS</div>
+  <div class="newchat"><input id="username" placeholder="Find people by username…" autocomplete="off"><button id="newChat" type="button">＋</button></div>
   <div class="people" id="people"><div class="notice">Your conversations will appear here.</div></div>
-  <div class="foot"><span id="signedEmail">Signed in</span><button id="signOut" type="button">Sign out</button></div>
+  <div class="foot"><span id="signedEmail">Signed in</span><div><button id="openSettings" type="button">⚙ Settings</button> <button id="signOut" type="button">Sign out</button></div></div>
  </aside>
  <section class="panel chat">
   <header class="chathead"><button class="back" id="back" type="button">‹ Back</button><div class="avatar" id="chatAvatar">Q</div><div class="meta"><strong id="chatName">QuickChat</strong><small id="chatStatus">Your private messages</small></div></header>
@@ -67,11 +109,13 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
 (()=>{
  const $=id=>document.getElementById(id);
  const authScreen=$("authScreen"),app=$("app"),authStatus=$("authStatus");
- let client=null,user=null,chats=[],activeId=null,channel=null,authReady=false;\n const botHistory=[];
+ let client=null,user=null,chats=[],activeId=null,channel=null,authReady=false;
+ const botHistory=[];
  const say=(message,good=false)=>{authStatus.textContent=message;authStatus.className="status"+(good?" good":"");};
  function enter(u){
   if(!u)return;
   user=u;authReady=true;
+  $("settingsEmail").textContent=u.email||"Account signed in";
   authScreen.hidden=true;app.hidden=false;
   $("signedEmail").textContent=u.email||"Signed in";
   $("messages").innerHTML='<div class="welcome"><div class="emoji">💜</div><h2>Welcome to QuickChat</h2><p>Find someone by their username to start a private conversation.</p></div>';
@@ -79,6 +123,7 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
   loadChats();
  }
  function leave(){
+  $("settingsPanel").hidden=true;
   user=null;chats=[];activeId=null;authScreen.hidden=false;app.hidden=true;
   if(channel){client.removeChannel(channel);channel=null;}
  }
@@ -102,6 +147,12 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
    catch(error){fail("Sign up failed",error);}
    finally{$("signIn").disabled=false;$("signUp").disabled=false;}
   });
+  $("togglePassword").addEventListener("click",()=>{const p=$("password");const show=p.type==="password";p.type=show?"text":"password";$("togglePassword").textContent=show?"Hide":"Show";$("togglePassword").setAttribute("aria-label",show?"Hide password":"Show password");});
+  const savedTheme=localStorage.getItem("quickchat-theme")||"purple";document.body.dataset.theme=savedTheme;$("themeSelect").value=savedTheme;
+  $("openSettings").addEventListener("click",()=>{$("settingsEmail").textContent=user?.email||"Account signed in";$("settingsPanel").hidden=false;});
+  $("closeSettings").addEventListener("click",()=>{$("settingsPanel").hidden=true;});
+  $("settingsPanel").addEventListener("click",e=>{if(e.target===$("settingsPanel"))$("settingsPanel").hidden=true;});
+  $("saveSettings").addEventListener("click",()=>{const theme=$("themeSelect").value;document.body.dataset.theme=theme;localStorage.setItem("quickchat-theme",theme);$("settingsPanel").hidden=true;});
   $("signOut").addEventListener("click",async()=>{const {error}=await client.auth.signOut();if(error)fail("Sign out failed",error);});
   client.auth.onAuthStateChange((event,session)=>{
    if(session?.user){if(!user||user.id!==session.user.id)enter(session.user);}
@@ -110,7 +161,10 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
   try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user)enter(data.session.user);}
   catch(error){fail("Session check failed",error);}
  }
- function initials(s){return (s||"?").trim().slice(0,1).toUpperCase();}\n function appendBotBubble(content,mine=false){const el=document.createElement("div");el.className="bubble"+(mine?" mine":"");const body=document.createElement("span");body.textContent=content;const time=document.createElement("time");time.textContent=timeLabel(new Date().toISOString());el.append(body,time);$("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;}\n function openQuickBot(){activeId="quickbot";app.classList.add("chat-open");if(channel){client.removeChannel(channel);channel=null;}$("chatName").textContent="QuickBot";$("chatAvatar").textContent="✦";$("chatStatus").textContent="AI assistant · English and Khmer";$("composer").hidden=false;$("message").placeholder="Ask QuickBot anything…";$("messages").innerHTML="";if(!botHistory.length){const welcome=document.createElement("div");welcome.className="welcome";welcome.innerHTML='<div class="emoji">🤖</div><h2>Hi! I’m QuickBot</h2><p>Your AI assistant in QuickChat. Ask me a question, get help writing, or translate between Khmer and English.</p>';$("messages").append(welcome);}else botHistory.forEach(m=>appendBotBubble(m.content,m.role==="user"));}\n async function sendToQuickBot(content){botHistory.push({role:"user",content});appendBotBubble(content,true);const waiting=document.createElement("div");waiting.className="notice";waiting.textContent="QuickBot is thinking…";$("messages").append(waiting);$("messages").scrollTop=$("messages").scrollHeight;try{const {data,error}=await client.functions.invoke("quickbot",{body:{messages:botHistory.slice(-12)}});if(error)throw error;if(!data?.reply)throw new Error(data?.error||"No reply received.");botHistory.push({role:"model",content:data.reply});waiting.remove();appendBotBubble(data.reply,false);}catch(error){waiting.textContent="QuickBot error: "+(error.message||String(error))+" — please try again.";}}
+ function initials(s){return (s||"?").trim().slice(0,1).toUpperCase();}
+ function appendBotBubble(content,mine=false){const el=document.createElement("div");el.className="bubble"+(mine?" mine":"");const body=document.createElement("span");body.textContent=content;const time=document.createElement("time");time.textContent=timeLabel(new Date().toISOString());el.append(body,time);$("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;}
+ function openQuickBot(){activeId="quickbot";app.classList.add("chat-open");if(channel){client.removeChannel(channel);channel=null;}$("chatName").textContent="QuickBot";$("chatAvatar").textContent="✦";$("chatStatus").textContent="AI assistant · English and Khmer";$("composer").hidden=false;$("message").placeholder="Ask QuickBot anything…";$("messages").innerHTML="";if(!botHistory.length){const welcome=document.createElement("div");welcome.className="welcome";welcome.innerHTML='<div class="emoji">🤖</div><h2>Hi! I’m QuickBot</h2><p>Your AI assistant in QuickChat. Ask me a question, get help writing, or translate between Khmer and English.</p>';$("messages").append(welcome);}else botHistory.forEach(m=>appendBotBubble(m.content,m.role==="user"));}
+ async function sendToQuickBot(content){botHistory.push({role:"user",content});appendBotBubble(content,true);const waiting=document.createElement("div");waiting.className="notice";waiting.textContent="QuickBot is thinking…";$("messages").append(waiting);$("messages").scrollTop=$("messages").scrollHeight;try{const {data,error}=await client.functions.invoke("quickbot",{body:{messages:botHistory.slice(-12)}});if(error)throw error;if(!data?.reply)throw new Error(data?.error||"No reply received.");botHistory.push({role:"model",content:data.reply});waiting.remove();appendBotBubble(data.reply,false);}catch(error){waiting.textContent="QuickBot error: "+(error.message||String(error))+" — please try again.";}}
  function timeLabel(s){return new Date(s).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}
  async function loadChats(){
   if(!user||!client)return;
@@ -163,7 +217,8 @@ h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted)
   }catch(error){alert(error.message||String(error));}
   finally{button.disabled=false;button.textContent="＋";}
  }
- $("quickBot").addEventListener("click",openQuickBot);\n $("newChat").addEventListener("click",startChat);$("username").addEventListener("keydown",e=>{if(e.key==="Enter")startChat();});
+ $("quickBot").addEventListener("click",openQuickBot);
+ $("newChat").addEventListener("click",startChat);$("username").addEventListener("keydown",e=>{if(e.key==="Enter")startChat();});
  $("search").addEventListener("input",renderPeople);$("back").addEventListener("click",()=>app.classList.remove("chat-open"));
  $("composer").addEventListener("submit",async e=>{
   e.preventDefault();const input=$("message"),content=input.value.trim();if(!content||!activeId||!user)return;
