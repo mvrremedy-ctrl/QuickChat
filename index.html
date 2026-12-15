@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100b1d">
+  <meta name="description" content="QuickChat — connect, chat, stay close.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>QuickChat</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0812;--panel:#151020;--panel2:#1d172b;--line:#30263f;--text:#f7f2ff;--muted:#a79bb8;--accent:#9b6cff;--accent2:#7040d5;--green:#53d69a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#342052 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,input{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;min-height:100vh;padding:22px;display:grid;grid-template-columns:340px 1fr;gap:18px}
+    .sidebar,.chat{background:rgba(21,16,32,.94);border:1px solid var(--line);border-radius:24px;overflow:hidden;min-height:calc(100vh - 44px);box-shadow:0 20px 70px #0005}
+    .sidebar{display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;padding:22px 20px 16px}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#bd9aff,#713be0);display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 8px 24px #8a53e955}.brand strong{font-size:20px;letter-spacing:-.6px}.brand small{display:block;color:var(--muted);font-size:12px}
+    .search{margin:8px 16px 14px;display:flex;gap:9px;align-items:center;background:var(--panel2);border:1px solid var(--line);padding:11px 13px;border-radius:14px;color:var(--muted)}.search input{background:none;border:0;outline:0;color:var(--text);width:100%}
+    .section-label{padding:8px 20px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}.people{overflow:auto}.person{display:flex;gap:12px;align-items:center;padding:13px 18px;border:0;border-left:3px solid transparent;background:transparent;color:inherit;text-align:left;width:100%}.person:hover,.person.active{background:#2a2039;border-left-color:var(--accent)}.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;background:linear-gradient(145deg,#8d64d7,#38244f);position:relative}.avatar:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid var(--panel);right:0;bottom:0}.person-info{min-width:0;flex:1}.person-top{display:flex;justify-content:space-between;gap:8px}.person-name{font-weight:700}.time{color:var(--muted);font-size:11px}.preview{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+    .sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:16px 18px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;align-items:center}.tag{color:#c7aaff;background:#34234e;padding:5px 9px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.6px}
+    .chat{display:flex;flex-direction:column}.chat-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.chat-head .avatar{width:42px;height:42px}.chat-head .meta{flex:1}.chat-head strong{display:block}.online{font-size:12px;color:var(--green)}.icon-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);width:40px;height:40px;border-radius:13px}
+    .messages{padding:24px;display:flex;flex-direction:column;gap:14px;flex:1;overflow:auto;background:linear-gradient(180deg,#110c1b88,#0c091188)}.day{text-align:center;color:var(--muted);font-size:11px;margin:4px 0 8px}.bubble{max-width:min(75%,480px);padding:12px 15px;border-radius:18px;background:#261d35;border:1px solid #382b4b;align-self:flex-start}.bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#7040c9,#8d59e9);border:0;border-bottom-right-radius:5px}.bubble:not(.mine){border-bottom-left-radius:5px}.bubble small{display:block;text-align:right;opacity:.65;font-size:10px;margin-top:5px}
+    .composer{display:flex;gap:10px;padding:16px 18px;border-top:1px solid var(--line)}.composer input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px 15px;color:var(--text);outline:none}.composer input:focus,.search:focus-within{border-color:var(--accent)}.send{width:48px;border:0;border-radius:15px;background:linear-gradient(145deg,#b18aff,#7843df);color:white;font-size:19px;font-weight:900}
+    .welcome{margin:auto;text-align:center;padding:35px;max-width:440px}.welcome .big{font-size:54px}.welcome h1{font-size:28px;margin:12px 0 6px}.welcome p{color:var(--muted);margin:0}
+    .notice{margin:14px 18px 0;padding:10px 12px;border:1px solid #59437b;background:#271c39;border-radius:12px;color:#cbb8e8;font-size:11px}
+    @media(max-width:760px){.app{display:block;padding:0;min-height:100dvh}.sidebar,.chat{border-radius:0;border:0;min-height:100dvh}.chat{display:none}.app.show-chat .sidebar{display:none}.app.show-chat .chat{display:flex}.chat-head{padding-top:max(14px,env(safe-area-inset-top))}.back{display:inline-block!important}.sidebar{min-height:100dvh}.messages{padding:18px 14px}.bubble{max-width:86%}.composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
+    .back{display:none}
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">Q</div><div><strong>QuickChat</strong><small>Connect. Chat. Stay close.</small></div></div>
+      <label class="search"><span>⌕</span><input id="search" placeholder="Search conversations" autocomplete="off"></label>
+      <div class="section-label">Messages <span style="float:right;color:#c6a6ff">3 chats</span></div>
+      <div class="people" id="people"></div>
+      <div class="sidebar-foot"><span>Made with 💜 by our team</span><span class="tag">PREVIEW</span></div>
+    </aside>
+    <section class="chat">
+      <header class="chat-head">
+        <button class="icon-btn back" id="back" aria-label="Back">‹</button>
+        <div class="avatar" id="headAvatar">M</div><div class="meta"><strong id="headName">Maya Chen</strong><span class="online" id="headStatus">● Online</span></div>
+        <button class="icon-btn" aria-label="More options">⋯</button>
+      </header>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer"><input id="messageInput" placeholder="Write a message..." autocomplete="off" maxlength="1000"><button class="send" aria-label="Send message">➤</button></form>
+    </section>
+  </main>
+  <script>
+  (() => {
+    const demo = [
+      {id:"maya",name:"Maya Chen",initial:"M",color:"",status:"Online",time:"now",preview:"That sounds great! 💜",messages:[["them","Hey! Welcome to QuickChat 👋","10:24"],["mine","Thank you! The new app looks beautiful.","10:25"],["them","That sounds great! 💜","10:26"]]},
+      {id:"alex",name:"Alex Morgan",initial:"A",status:"Online",time:"2m",preview:"See you tomorrow!",messages:[["them","Are we still meeting tomorrow?","09:40"],["mine","Absolutely. See you tomorrow!","09:42"]]},
+      {id:"sophia",name:"Sophia Lee",initial:"S",status:"Last seen recently",time:"1h",preview:"I sent you the photos.",messages:[["them","I sent you the photos.","Yesterday"]]}
+    ];
+    let active = "maya";
+    const $ = id => document.getElementById(id);
+    const storeKey = "quickchat_demo_messages";
+    try { const saved = JSON.parse(localStorage.getItem(storeKey)||"{}"); demo.forEach(p=>{if(Array.isArray(saved[p.id]))p.messages=saved[p.id]}); } catch {}
+    const current = () => demo.find(p=>p.id===active);
+    function renderPeople(){
+      const q=$("search").value.toLowerCase();
+      $("people").innerHTML="";
+      demo.filter(p=>p.name.toLowerCase().includes(q)||p.preview.toLowerCase().includes(q)).forEach(p=>{
+        const b=document.createElement("button");b.className="person"+(p.id===active?" active":"");b.innerHTML='<div class="avatar">'+p.initial+'</div><div class="person-info"><div class="person-top"><span class="person-name"></span><span class="time"></span></div><div class="preview"></div></div>';
+        b.querySelector(".person-name").textContent=p.name;b.querySelector(".time").textContent=p.time;b.querySelector(".preview").textContent=p.preview;b.onclick=()=>select(p.id);$("people").append(b);
+      });
+    }
+    function renderMessages(){
+      const p=current();$("headName").textContent=p.name;$("headAvatar").textContent=p.initial;$("headStatus").textContent="● "+p.status;
+      $("messages").innerHTML='<div class="day">TODAY</div>';
+      p.messages.forEach(m=>{const el=document.createElement("div");el.className="bubble"+(m[0]==="mine"?" mine":"");const body=document.createElement("span");body.textContent=m[1];const time=document.createElement("small");time.textContent=m[2];el.append(body,time);$("messages").append(el)});
+      $("messages").scrollTop=$("messages").scrollHeight;
+    }
+    function select(id){active=id;renderPeople();renderMessages();$("app").classList.add("show-chat");}
+    $("search").addEventListener("input",renderPeople);
+    $("back").onclick=()=>$("app").classList.remove("show-chat");
+    $("composer").addEventListener("submit",e=>{
+      e.preventDefault();const input=$("messageInput"),value=input.value.trim();if(!value)return;
+      const p=current();const now=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      p.messages.push(["mine",value,now]);p.preview=value;p.time="now";input.value="";
+      try{localStorage.setItem(storeKey,JSON.stringify(Object.fromEntries(demo.map(x=>[x.id,x.messages]))))}catch{}
+      renderMessages();renderPeople();
+    });
+    renderPeople();renderMessages();
+    if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  })();
+  </script>
+</body>
+</html>
