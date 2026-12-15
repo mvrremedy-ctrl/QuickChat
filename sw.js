@@ -1,4 +1,4 @@
-const CACHE = "quickchat-shell-v4";
+const CACHE = "quickchat-shell-v5";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
