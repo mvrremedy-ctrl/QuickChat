@@ -51,3 +51,12 @@ with check (
   sender_id = auth.uid()
   and public.is_conversation_member(conversation_id)
 );
+
+-- Table privileges are separate from RLS policies.
+-- RLS decides which rows a signed-in user may access; GRANT allows
+-- the authenticated role to reach the table in the first place.
+grant usage on schema public to authenticated;
+grant select, update on table public.profiles to authenticated;
+grant select on table public.conversations to authenticated;
+grant select on table public.conversation_members to authenticated;
+grant select, insert on table public.messages to authenticated;
