@@ -113,21 +113,51 @@
     function showSignedOut(){ user=null; $("app").hidden=true; authScreen.hidden=false; }
     function showSignedIn(u){ user=u; authScreen.hidden=true; $("app").hidden=false; $("accountEmail").textContent=u.email||"Signed in"; }
 
+    const signInBtn=$("signInBtn"), signUpBtn=$("signUpBtn");
+    function setAuthBusy(busy,label){
+      signInBtn.disabled=busy; signUpBtn.disabled=busy;
+      signInBtn.textContent=busy?label:"Sign in";
+      signUpBtn.textContent=busy?"Please wait…":"Create account";
+    }
+    function showAuthError(error){
+      const message=error?.message||String(error||"Unknown error");
+      authError.textContent=message;
+      console.error("QuickChat authentication:",error);
+    }
     $("authForm").addEventListener("submit",async e=>{
-      e.preventDefault(); const email=emailInput.value.trim(), password=passwordInput.value;
-      if(!email||password.length<6){authError.textContent="Enter a valid email and password (at least 6 characters).";return;}
-      authError.textContent="Signing in…";
-      const {error}=await client.auth.signInWithPassword({email,password});
-      authError.textContent=error?error.message:"";
-    });
-    $("signUpBtn").addEventListener("click",async()=>{
-      const email=emailInput.value.trim(),password=passwordInput.value;
-      if(!email){authError.textContent="Please enter your email address first.";emailInput.focus();return;}
+      e.preventDefault();
+      const email=emailInput.value.trim(), password=passwordInput.value;
+      if(!email||!emailInput.checkValidity()){authError.textContent="Please enter a valid email address.";emailInput.focus();return;}
       if(password.length<6){authError.textContent="Password must be at least 6 characters.";passwordInput.focus();return;}
-      authError.textContent="Creating account…";
-      const {data,error}=await client.auth.signUp({email,password});
-      authError.textContent=error?error.message:(data.session?"Account created!":"Check your email to confirm your account, then sign in.");
+      setAuthBusy(true,"Signing in…"); authError.textContent="Connecting securely…";
+      try{
+        const {data,error}=await client.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        if(data?.session){authError.textContent="Signed in successfully.";showSignedIn(data.session.user);}
+        else authError.textContent="Sign-in completed, but no session was returned. Please try again.";
+      }catch(error){showAuthError(error);}
+      finally{setAuthBusy(false);}
     });
+    signUpBtn.addEventListener("click",async()=>{
+      const email=emailInput.value.trim(),password=passwordInput.value;
+      if(!email||!emailInput.checkValidity()){authError.textContent="Please enter a valid email address first.";emailInput.focus();return;}
+      if(password.length<6){authError.textContent="Password must be at least 6 characters.";passwordInput.focus();return;}
+      setAuthBusy(true,"Creating account…"); authError.textContent="Creating your account…";
+      try{
+        const {data,error}=await client.auth.signUp({email,password});
+        if(error) throw error;
+        authError.textContent=data?.session?"Account created. You are now signed in.":"Account exists or was created. Check your inbox and Spam folder for a confirmation email, then sign in.";
+        if(data?.session&&data.user)showSignedIn(data.user);
+      }catch(error){showAuthError(error);}
+      finally{setAuthBusy(false);}
+    });
+    (async()=>{
+      try{
+        const {data,error}=await client.auth.getSession();
+        if(error) throw error;
+        if(data?.session?.user) showSignedIn(data.session.user);
+      }catch(error){showAuthError(error);}
+    })();
     $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();});
     client.auth.onAuthStateChange((event,session)=>{
       if(session?.user){showSignedIn(session.user); if(event==="SIGNED_IN"||event==="INITIAL_SESSION") setTimeout(loadChats,0);}
