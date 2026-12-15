@@ -1,0 +1,3 @@
+[functions.quickbot]
+# The function validates the Supabase access token itself via /auth/v1/user.
+verify_jwt = false
