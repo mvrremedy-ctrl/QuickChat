@@ -7,6 +7,7 @@
   <meta name="description" content="QuickChat — connect, chat, stay close.">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>QuickChat</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{color-scheme:dark;--bg:#0b0812;--panel:#151020;--panel2:#1d172b;--line:#30263f;--text:#f7f2ff;--muted:#a79bb8;--accent:#9b6cff;--accent2:#7040d5;--green:#53d69a}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#342052 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -21,18 +22,20 @@
     .composer{display:flex;gap:10px;padding:16px 18px;border-top:1px solid var(--line)}.composer input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px 15px;color:var(--text);outline:none}.composer input:focus,.search:focus-within{border-color:var(--accent)}.send{width:48px;border:0;border-radius:15px;background:linear-gradient(145deg,#b18aff,#7843df);color:white;font-size:19px;font-weight:900}
     .welcome{margin:auto;text-align:center;padding:35px;max-width:440px}.welcome .big{font-size:54px}.welcome h1{font-size:28px;margin:12px 0 6px}.welcome p{color:var(--muted);margin:0}
     .notice{margin:14px 18px 0;padding:10px 12px;border:1px solid #59437b;background:#271c39;border-radius:12px;color:#cbb8e8;font-size:11px}
+    .auth-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#342052 0,transparent 55%),#0b0812}.auth-card{width:min(100%,420px);padding:28px;background:#151020;border:1px solid #30263f;border-radius:24px;box-shadow:0 20px 70px #0008}.auth-card h1{margin:0 0 6px}.auth-card p{color:#a79bb8;margin:0 0 22px}.auth-card input{display:block;width:100%;margin:10px 0;padding:13px 14px;background:#1d172b;border:1px solid #30263f;border-radius:12px;color:#fff}.auth-actions{display:flex;gap:10px;margin-top:14px}.auth-actions button,.signout{padding:11px 15px;border:0;border-radius:12px;background:#8956df;color:#fff;font-weight:700}.auth-actions button.secondary{background:#30263f}.auth-error{color:#ff9baf;font-size:12px;min-height:18px;margin-top:10px}.account{color:#cbb8e8;font-size:11px;max-width:150px;overflow-wrap:anywhere}.signout{padding:6px 9px;font-size:11px}
     @media(max-width:760px){.app{display:block;padding:0;min-height:100dvh}.sidebar,.chat{border-radius:0;border:0;min-height:100dvh}.chat{display:none}.app.show-chat .sidebar{display:none}.app.show-chat .chat{display:flex}.chat-head{padding-top:max(14px,env(safe-area-inset-top))}.back{display:inline-block!important}.sidebar{min-height:100dvh}.messages{padding:18px 14px}.bubble{max-width:86%}.composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
     .back{display:none}
   </style>
 </head>
 <body>
-  <main class="app" id="app">
+  <section class="auth-screen" id="authScreen"><form class="auth-card" id="authForm"><div class="logo">Q</div><h1>Welcome to QuickChat</h1><p>Create an account or sign in to continue.</p><input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required><input id="authPassword" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6" required><div class="auth-actions"><button type="submit" id="signInBtn">Sign in</button><button type="button" class="secondary" id="signUpBtn">Create account</button></div><div class="auth-error" id="authError" role="status"></div></form></section>
+  <main class="app" id="app" hidden>
     <aside class="sidebar">
       <div class="brand"><div class="logo">Q</div><div><strong>QuickChat</strong><small>Connect. Chat. Stay close.</small></div></div>
       <label class="search"><span>⌕</span><input id="search" placeholder="Search conversations" autocomplete="off"></label>
       <div class="section-label">Messages <span style="float:right;color:#c6a6ff">3 chats</span></div>
       <div class="people" id="people"></div>
-      <div class="sidebar-foot"><span>Made with 💜 by our team</span><span class="tag">PREVIEW</span></div>
+      <div class="sidebar-foot"><span class="account" id="accountEmail">Signed in</span><button class="signout" id="signOutBtn">Sign out</button></div>
     </aside>
     <section class="chat">
       <header class="chat-head">
@@ -44,8 +47,21 @@
       <form class="composer" id="composer"><input id="messageInput" placeholder="Write a message..." autocomplete="off" maxlength="1000"><button class="send" aria-label="Send message">➤</button></form>
     </section>
   </main>
+  <script src="./supabase-config.js"></script>
   <script>
   (() => {
+    const client = window.supabase.createClient(QUICKCHAT_SUPABASE_URL, QUICKCHAT_SUPABASE_ANON_KEY);
+    const authScreen = document.getElementById("authScreen");
+    const authForm = document.getElementById("authForm");
+    const authError = document.getElementById("authError");
+    const emailInput = document.getElementById("authEmail");
+    const passwordInput = document.getElementById("authPassword");
+    function showSignedIn(user){ authScreen.hidden=true; document.getElementById("app").hidden=false; document.getElementById("accountEmail").textContent=user.email||"Signed in"; }
+    function showSignedOut(){ document.getElementById("app").hidden=true; authScreen.hidden=false; }
+    authForm.addEventListener("submit", async e=>{ e.preventDefault(); authError.textContent="Signing in…"; const {error}=await client.auth.signInWithPassword({email:emailInput.value.trim(),password:passwordInput.value}); authError.textContent=error?error.message:""; });
+    document.getElementById("signUpBtn").addEventListener("click", async()=>{ authError.textContent="Creating account…"; const {data,error}=await client.auth.signUp({email:emailInput.value.trim(),password:passwordInput.value}); authError.textContent=error?error.message:(data.session?"Account created!":"Check your email to confirm your account, then sign in."); });
+    document.getElementById("signOutBtn").addEventListener("click", async()=>{ await client.auth.signOut(); });
+    client.auth.onAuthStateChange((_event,session)=>{ if(session?.user) showSignedIn(session.user); else showSignedOut(); });
     const demo = [
       {id:"maya",name:"Maya Chen",initial:"M",color:"",status:"Online",time:"now",preview:"That sounds great! 💜",messages:[["them","Hey! Welcome to QuickChat 👋","10:24"],["mine","Thank you! The new app looks beautiful.","10:25"],["them","That sounds great! 💜","10:26"]]},
       {id:"alex",name:"Alex Morgan",initial:"A",status:"Online",time:"2m",preview:"See you tomorrow!",messages:[["them","Are we still meeting tomorrow?","09:40"],["mine","Absolutely. See you tomorrow!","09:42"]]},
