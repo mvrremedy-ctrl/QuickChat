@@ -25,6 +25,61 @@
     .auth-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#342052 0,transparent 55%),#0b0812}.auth-card{width:min(100%,420px);padding:28px;background:#151020;border:1px solid #30263f;border-radius:24px;box-shadow:0 20px 70px #0008}.auth-card h1{margin:0 0 6px}.auth-card p{color:#a79bb8;margin:0 0 22px}.auth-card input{display:block;width:100%;margin:10px 0;padding:13px 14px;background:#1d172b;border:1px solid #30263f;border-radius:12px;color:#fff}.auth-actions{display:flex;gap:10px;margin-top:14px}.auth-actions button,.signout{padding:11px 15px;border:0;border-radius:12px;background:#8956df;color:#fff;font-weight:700}.auth-actions button.secondary{background:#30263f}.auth-error{color:#ff9baf;font-size:12px;min-height:18px;margin-top:10px}.account{color:#cbb8e8;font-size:11px;max-width:150px;overflow-wrap:anywhere}.signout{padding:6px 9px;font-size:11px}
     @media(max-width:760px){.app{display:block;padding:0;min-height:100dvh}.sidebar,.chat{border-radius:0;border:0;min-height:100dvh}.chat{display:none}.app.show-chat .sidebar{display:none}.app.show-chat .chat{display:flex}.chat-head{padding-top:max(14px,env(safe-area-inset-top))}.back{display:inline-block!important}.sidebar{min-height:100dvh}.messages{padding:18px 14px}.bubble{max-width:86%}.composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
     .back{display:none}
+
+    /* QuickChat clean visual refresh */
+    :root{--bg:#09070f;--panel:#110e19;--panel2:#191424;--line:#282136;--text:#f8f6fc;--muted:#9991a8;--accent:#a783ff;--green:#64d9a3}
+    body{background:radial-gradient(ellipse at 78% -18%,#281a42 0,transparent 42%),var(--bg);letter-spacing:.01em}
+    .app{max-width:1320px;padding:18px;grid-template-columns:320px minmax(0,1fr);gap:14px}
+    .sidebar,.chat{background:rgba(17,14,25,.97);border:1px solid #292235;border-radius:20px;min-height:calc(100vh - 36px);box-shadow:0 16px 55px #0004}
+    .brand{padding:22px 20px 18px}.logo{border-radius:13px;box-shadow:0 5px 18px #8a53e933}
+    .brand strong{font-size:19px}.brand small{margin-top:2px}
+    .search{margin:8px 16px 18px;background:#171321;border-color:#2b2437;border-radius:12px;padding:12px 14px}
+    .search:focus-within,.composer input:focus{border-color:#8964d6;box-shadow:0 0 0 3px #8b62df18}
+    .section-label{padding:8px 20px 12px;letter-spacing:1.1px}
+    .people{padding:0 8px 12px}
+    .person{padding:12px;border:0;border-radius:13px;margin:2px 0;width:100%;transition:background .15s}
+    .person:hover,.person.active{background:#211a2d;border:0}
+    .person.active .person-name{color:#d7c4ff}
+    .avatar{width:42px;height:42px;background:linear-gradient(145deg,#7655ad,#382849);font-size:14px}
+    .avatar:after{width:8px;height:8px}
+    .person-name{font-size:13px}.preview{font-size:11px;margin-top:4px}
+    .sidebar-foot{padding:14px 18px;border-color:#292235}
+    .account{max-width:180px;font-size:11px}
+    .signout{background:#211a2d;color:#cfc4df;border:1px solid #352b45;padding:8px 11px}
+    .signout:hover,.icon-btn:hover{background:#302341}
+    .chat-head{padding:17px 22px;border-color:#292235;background:#110e19}
+    .chat-head strong{font-size:14px}.online{font-size:11px;color:#a99dbb}
+    .icon-btn{background:#191424;border-color:#30283c;border-radius:12px}
+    .messages{padding:28px clamp(16px,4vw,48px);gap:13px;background:linear-gradient(180deg,#100d18,#0d0a13)}
+    .day{font-size:10px;letter-spacing:1.2px;color:#81788f;margin:4px 0 12px}
+    .bubble{padding:11px 14px;border-radius:16px;background:#211b2c;border:1px solid #30283c;font-size:13px;line-height:1.55}
+    .bubble.mine{background:linear-gradient(135deg,#7650bd,#6540a7);border:0;border-bottom-right-radius:5px}
+    .bubble small{font-size:9px;color:#e8def8}
+    .composer{padding:14px 18px;background:#110e19;border-color:#292235;gap:9px}
+    .composer input{background:#191424;border-color:#30283c;border-radius:13px;padding:13px 15px;font-size:13px}
+    .send{width:46px;border-radius:13px;background:#8b65d2;transition:filter .15s,transform .15s}
+    .send:hover{filter:brightness(1.12);transform:translateY(-1px)}
+    .welcome{padding:28px}.welcome .big{font-size:42px}.welcome h1{font-size:23px;letter-spacing:-.5px}.welcome p{font-size:13px;line-height:1.7}
+    .notice{margin:10px 8px;padding:12px;border:1px solid #30283c;background:#191424;border-radius:12px;color:#b9afc8;font-size:12px}
+    .auth-screen{background:radial-gradient(ellipse at 50% -10%,#302047 0,transparent 52%),#09070f}
+    .auth-card{padding:32px;border-radius:22px;background:#110e19;border-color:#30283c;box-shadow:0 24px 80px #0008}
+    .auth-card h1{font-size:25px;letter-spacing:-.7px;margin-top:18px}
+    .auth-card p{font-size:13px;line-height:1.6}
+    .auth-card input{background:#191424;border-color:#30283c;border-radius:12px;padding:14px;font-size:13px}
+    .auth-card input:focus{outline:0;border-color:#8964d6;box-shadow:0 0 0 3px #8b62df18}
+    .auth-actions button{flex:1;padding:12px;border-radius:12px;background:#8b65d2}
+    .auth-actions button.secondary{background:#211a2d;border:1px solid #352b45;color:#e5dcef}
+    .auth-error{line-height:1.5}
+    @media(max-width:760px){
+      .app{padding:0}
+      .sidebar,.chat{border-radius:0;border:0;min-height:100dvh}
+      .sidebar{background:#0e0b15}
+      .brand{padding-top:max(20px,env(safe-area-inset-top))}
+      .chat-head{padding-top:max(14px,env(safe-area-inset-top))}
+      .messages{padding:20px 15px}
+      .composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+      .bubble{max-width:88%}
+    }
   </style>
 </head>
 <body>
@@ -33,7 +88,7 @@
     <aside class="sidebar">
       <div class="brand"><div class="logo">Q</div><div><strong>QuickChat</strong><small>Connect. Chat. Stay close.</small></div></div>
       <label class="search"><span>⌕</span><input id="search" placeholder="Search conversations" autocomplete="off"></label>
-      <div class="section-label">Messages <span style="float:right;color:#c6a6ff">3 chats</span></div>
+      <div class="section-label">YOUR CONVERSATIONS</div>
       <div class="people" id="people"></div>
       <div class="sidebar-foot"><span class="account" id="accountEmail">Signed in</span><button class="signout" id="signOutBtn">Sign out</button></div>
     </aside>
