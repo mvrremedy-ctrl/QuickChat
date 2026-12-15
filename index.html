@@ -113,8 +113,25 @@
     const authScreen=$("authScreen"), authError=$("authError"), emailInput=$("authEmail"), passwordInput=$("authPassword");
     let user=null, chats=[], activeId=null, messageChannel=null, loading=false;
 
-    function showSignedOut(){ user=null; $("app").hidden=true; authScreen.hidden=false; }
-    function showSignedIn(u){ user=u; authScreen.hidden=true; $("app").hidden=false; $("accountEmail").textContent=u.email||"Signed in"; }
+    function showSignedOut(){
+      user=null;
+      $("app").hidden=true;
+      $("app").style.display="none";
+      authScreen.hidden=false;
+      authScreen.style.display="grid";
+    }
+    function showSignedIn(u){
+      if(!u)return;
+      user=u;
+      authScreen.hidden=true;
+      authScreen.style.display="none";
+      $("app").hidden=false;
+      $("app").style.display="";
+      $("accountEmail").textContent=u.email||"Signed in";
+      $("people").innerHTML='<div class="notice">Signed in. Loading your conversations…</div>';
+      $("messages").innerHTML='<div class="welcome"><div class="big">💜</div><h1>Welcome to QuickChat</h1><p>Your account is connected. Find someone by username to start chatting.</p></div>';
+      $("composer").hidden=true;
+    }
 
     const signInBtn=$("signInBtn"), signUpBtn=$("signUpBtn");
     function setAuthBusy(busy,label){
@@ -163,8 +180,14 @@
     })();
     $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();});
     client.auth.onAuthStateChange((event,session)=>{
-      if(session?.user){showSignedIn(session.user); if(event==="SIGNED_IN"||event==="INITIAL_SESSION") setTimeout(loadChats,0);}
-      else {if(messageChannel)client.removeChannel(messageChannel);messageChannel=null;chats=[];activeId=null;showSignedOut();}
+      if(session?.user){
+        showSignedIn(session.user);
+        if(event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="TOKEN_REFRESHED") setTimeout(loadChats,0);
+      } else if(event==="SIGNED_OUT"){
+        if(messageChannel)client.removeChannel(messageChannel);
+        messageChannel=null;chats=[];activeId=null;
+        showSignedOut();
+      }
     });
 
     // Add a simple username-based new-chat control.
