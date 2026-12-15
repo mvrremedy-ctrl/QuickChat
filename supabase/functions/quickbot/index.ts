@@ -90,8 +90,22 @@ serve(async (req: Request) => {
 
   const result = await geminiResponse.json().catch(() => ({}));
   if (!geminiResponse.ok) {
-    console.error("Gemini request failed:", geminiResponse.status, result?.error?.message);
-    return json({ error: "QuickBot couldn't answer just now. Please try again later." }, 502);
+    const upstreamMessage = typeof result?.error?.message === "string"
+      ? result.error.message
+      : "No error details were returned.";
+    console.error("Gemini request failed:", geminiResponse.status, upstreamMessage);
+
+    // Return a useful, non-secret diagnostic instead of hiding every provider error.
+    if (geminiResponse.status === 401 || geminiResponse.status === 403) {
+      return json({ error: "Gemini rejected the API key. Check that GEMINI_API_KEY is valid and enabled for the Gemini API." }, 502);
+    }
+    if (geminiResponse.status === 429) {
+      return json({ error: "Gemini rate limit or quota reached. Check the API quota and billing/limits, then try again later." }, 503);
+    }
+    if (geminiResponse.status === 400) {
+      return json({ error: "Gemini rejected the request. Try a shorter message or start a new QuickBot chat." }, 502);
+    }
+    return json({ error: `Gemini API error (HTTP ${geminiResponse.status}). Check the Supabase function logs for details.` }, 502);
   }
 
   const reply = result?.candidates?.[0]?.content?.parts
