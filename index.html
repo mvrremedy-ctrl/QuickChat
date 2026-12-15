@@ -1,301 +1,177 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#100b1d">
-  <meta name="description" content="QuickChat — connect, chat, stay close.">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <title>QuickChat</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    /* Ensure hidden auth/app screens are actually removed from view. */
-    [hidden]{display:none!important}
-
-    :root{color-scheme:dark;--bg:#0b0812;--panel:#151020;--panel2:#1d172b;--line:#30263f;--text:#f7f2ff;--muted:#a79bb8;--accent:#9b6cff;--accent2:#7040d5;--green:#53d69a}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#342052 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-    button,input{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;min-height:100vh;padding:22px;display:grid;grid-template-columns:340px 1fr;gap:18px}
-    .sidebar,.chat{background:rgba(21,16,32,.94);border:1px solid var(--line);border-radius:24px;overflow:hidden;min-height:calc(100vh - 44px);box-shadow:0 20px 70px #0005}
-    .sidebar{display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;padding:22px 20px 16px}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#bd9aff,#713be0);display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 8px 24px #8a53e955}.brand strong{font-size:20px;letter-spacing:-.6px}.brand small{display:block;color:var(--muted);font-size:12px}
-    .search{margin:8px 16px 14px;display:flex;gap:9px;align-items:center;background:var(--panel2);border:1px solid var(--line);padding:11px 13px;border-radius:14px;color:var(--muted)}.search input{background:none;border:0;outline:0;color:var(--text);width:100%}
-    .section-label{padding:8px 20px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}.people{overflow:auto}.person{display:flex;gap:12px;align-items:center;padding:13px 18px;border:0;border-left:3px solid transparent;background:transparent;color:inherit;text-align:left;width:100%}.person:hover,.person.active{background:#2a2039;border-left-color:var(--accent)}.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;background:linear-gradient(145deg,#8d64d7,#38244f);position:relative}.avatar:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid var(--panel);right:0;bottom:0}.person-info{min-width:0;flex:1}.person-top{display:flex;justify-content:space-between;gap:8px}.person-name{font-weight:700}.time{color:var(--muted);font-size:11px}.preview{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-    .sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:16px 18px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;align-items:center}.tag{color:#c7aaff;background:#34234e;padding:5px 9px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.6px}
-    .chat{display:flex;flex-direction:column}.chat-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.chat-head .avatar{width:42px;height:42px}.chat-head .meta{flex:1}.chat-head strong{display:block}.online{font-size:12px;color:var(--green)}.icon-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);width:40px;height:40px;border-radius:13px}
-    .messages{padding:24px;display:flex;flex-direction:column;gap:14px;flex:1;overflow:auto;background:linear-gradient(180deg,#110c1b88,#0c091188)}.day{text-align:center;color:var(--muted);font-size:11px;margin:4px 0 8px}.bubble{max-width:min(75%,480px);padding:12px 15px;border-radius:18px;background:#261d35;border:1px solid #382b4b;align-self:flex-start}.bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#7040c9,#8d59e9);border:0;border-bottom-right-radius:5px}.bubble:not(.mine){border-bottom-left-radius:5px}.bubble small{display:block;text-align:right;opacity:.65;font-size:10px;margin-top:5px}
-    .composer{display:flex;gap:10px;padding:16px 18px;border-top:1px solid var(--line)}.composer input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px 15px;color:var(--text);outline:none}.composer input:focus,.search:focus-within{border-color:var(--accent)}.send{width:48px;border:0;border-radius:15px;background:linear-gradient(145deg,#b18aff,#7843df);color:white;font-size:19px;font-weight:900}
-    .welcome{margin:auto;text-align:center;padding:35px;max-width:440px}.welcome .big{font-size:54px}.welcome h1{font-size:28px;margin:12px 0 6px}.welcome p{color:var(--muted);margin:0}
-    .notice{margin:14px 18px 0;padding:10px 12px;border:1px solid #59437b;background:#271c39;border-radius:12px;color:#cbb8e8;font-size:11px}
-    .auth-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#342052 0,transparent 55%),#0b0812}.auth-card{width:min(100%,420px);padding:28px;background:#151020;border:1px solid #30263f;border-radius:24px;box-shadow:0 20px 70px #0008}.auth-card h1{margin:0 0 6px}.auth-card p{color:#a79bb8;margin:0 0 22px}.auth-card input{display:block;width:100%;margin:10px 0;padding:13px 14px;background:#1d172b;border:1px solid #30263f;border-radius:12px;color:#fff}.auth-actions{display:flex;gap:10px;margin-top:14px}.auth-actions button,.signout{padding:11px 15px;border:0;border-radius:12px;background:#8956df;color:#fff;font-weight:700}.auth-actions button.secondary{background:#30263f}.auth-error{color:#ff9baf;font-size:12px;min-height:18px;margin-top:10px}.account{color:#cbb8e8;font-size:11px;max-width:150px;overflow-wrap:anywhere}.signout{padding:6px 9px;font-size:11px}
-    @media(max-width:760px){.app{display:block;padding:0;min-height:100dvh}.sidebar,.chat{border-radius:0;border:0;min-height:100dvh}.chat{display:none}.app.show-chat .sidebar{display:none}.app.show-chat .chat{display:flex}.chat-head{padding-top:max(14px,env(safe-area-inset-top))}.back{display:inline-block!important}.sidebar{min-height:100dvh}.messages{padding:18px 14px}.bubble{max-width:86%}.composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
-    .back{display:none}
-
-    /* QuickChat clean visual refresh */
-    :root{--bg:#09070f;--panel:#110e19;--panel2:#191424;--line:#282136;--text:#f8f6fc;--muted:#9991a8;--accent:#a783ff;--green:#64d9a3}
-    body{background:radial-gradient(ellipse at 78% -18%,#281a42 0,transparent 42%),var(--bg);letter-spacing:.01em}
-    .app{max-width:1320px;padding:18px;grid-template-columns:320px minmax(0,1fr);gap:14px}
-    .sidebar,.chat{background:rgba(17,14,25,.97);border:1px solid #292235;border-radius:20px;min-height:calc(100vh - 36px);box-shadow:0 16px 55px #0004}
-    .brand{padding:22px 20px 18px}.logo{border-radius:13px;box-shadow:0 5px 18px #8a53e933}
-    .brand strong{font-size:19px}.brand small{margin-top:2px}
-    .search{margin:8px 16px 18px;background:#171321;border-color:#2b2437;border-radius:12px;padding:12px 14px}
-    .search:focus-within,.composer input:focus{border-color:#8964d6;box-shadow:0 0 0 3px #8b62df18}
-    .section-label{padding:8px 20px 12px;letter-spacing:1.1px}
-    .people{padding:0 8px 12px}
-    .person{padding:12px;border:0;border-radius:13px;margin:2px 0;width:100%;transition:background .15s}
-    .person:hover,.person.active{background:#211a2d;border:0}
-    .person.active .person-name{color:#d7c4ff}
-    .avatar{width:42px;height:42px;background:linear-gradient(145deg,#7655ad,#382849);font-size:14px}
-    .avatar:after{width:8px;height:8px}
-    .person-name{font-size:13px}.preview{font-size:11px;margin-top:4px}
-    .sidebar-foot{padding:14px 18px;border-color:#292235}
-    .account{max-width:180px;font-size:11px}
-    .signout{background:#211a2d;color:#cfc4df;border:1px solid #352b45;padding:8px 11px}
-    .signout:hover,.icon-btn:hover{background:#302341}
-    .chat-head{padding:17px 22px;border-color:#292235;background:#110e19}
-    .chat-head strong{font-size:14px}.online{font-size:11px;color:#a99dbb}
-    .icon-btn{background:#191424;border-color:#30283c;border-radius:12px}
-    .messages{padding:28px clamp(16px,4vw,48px);gap:13px;background:linear-gradient(180deg,#100d18,#0d0a13)}
-    .day{font-size:10px;letter-spacing:1.2px;color:#81788f;margin:4px 0 12px}
-    .bubble{padding:11px 14px;border-radius:16px;background:#211b2c;border:1px solid #30283c;font-size:13px;line-height:1.55}
-    .bubble.mine{background:linear-gradient(135deg,#7650bd,#6540a7);border:0;border-bottom-right-radius:5px}
-    .bubble small{font-size:9px;color:#e8def8}
-    .composer{padding:14px 18px;background:#110e19;border-color:#292235;gap:9px}
-    .composer input{background:#191424;border-color:#30283c;border-radius:13px;padding:13px 15px;font-size:13px}
-    .send{width:46px;border-radius:13px;background:#8b65d2;transition:filter .15s,transform .15s}
-    .send:hover{filter:brightness(1.12);transform:translateY(-1px)}
-    .welcome{padding:28px}.welcome .big{font-size:42px}.welcome h1{font-size:23px;letter-spacing:-.5px}.welcome p{font-size:13px;line-height:1.7}
-    .notice{margin:10px 8px;padding:12px;border:1px solid #30283c;background:#191424;border-radius:12px;color:#b9afc8;font-size:12px}
-    .auth-screen{background:radial-gradient(ellipse at 50% -10%,#302047 0,transparent 52%),#09070f}
-    .auth-card{padding:32px;border-radius:22px;background:#110e19;border-color:#30283c;box-shadow:0 24px 80px #0008}
-    .auth-card h1{font-size:25px;letter-spacing:-.7px;margin-top:18px}
-    .auth-card p{font-size:13px;line-height:1.6}
-    .auth-card input{background:#191424;border-color:#30283c;border-radius:12px;padding:14px;font-size:13px}
-    .auth-card input:focus{outline:0;border-color:#8964d6;box-shadow:0 0 0 3px #8b62df18}
-    .auth-actions button{flex:1;padding:12px;border-radius:12px;background:#8b65d2}
-    .auth-actions button.secondary{background:#211a2d;border:1px solid #352b45;color:#e5dcef}
-    .auth-error{line-height:1.5}
-    @media(max-width:760px){
-      .app{padding:0}
-      .sidebar,.chat{border-radius:0;border:0;min-height:100dvh}
-      .sidebar{background:#0e0b15}
-      .brand{padding-top:max(20px,env(safe-area-inset-top))}
-      .chat-head{padding-top:max(14px,env(safe-area-inset-top))}
-      .messages{padding:20px 15px}
-      .composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
-      .bubble{max-width:88%}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0812">
+<meta name="description" content="QuickChat — private conversations, close connections.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>QuickChat</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0812;--panel:#151020;--panel2:#20192c;--line:#332842;--text:#f8f5ff;--muted:#aaa0b9;--purple:#9b70ef;--green:#62d6a0}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#38245a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}
+.screen{min-height:100vh}
+.auth{display:grid;place-items:center;padding:22px}
+.auth-card{width:min(100%,410px);padding:30px;background:#151020;border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 80px #0008}
+.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#c5a6ff,#7040c9);font-weight:900;font-size:25px}
+h1{font-size:25px;margin:18px 0 5px;letter-spacing:-.6px}.sub{color:var(--muted);margin:0 0 22px;font-size:13px}
+.field{width:100%;padding:14px;margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:white;outline:none}.field:focus{border-color:var(--purple)}
+.actions{display:flex;gap:10px;margin-top:14px}.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--purple);color:white;font-weight:750}.btn.secondary{background:#2a2238;border:1px solid #443657}.actions .btn{flex:1}
+.status{min-height:24px;margin-top:13px;color:#ff9fb4;font-size:12px;overflow-wrap:anywhere}.status.good{color:var(--green)}
+#app{max-width:1240px;margin:auto;padding:18px;display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;min-height:100vh}
+.panel{background:#120f1b;border:1px solid #2c2439;border-radius:20px;overflow:hidden;min-height:calc(100vh - 36px)}
+.sidebar{display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;padding:22px}.brand .logo{width:42px;height:42px;font-size:21px}.brand strong{font-size:19px}.brand small{display:block;color:var(--muted);font-size:12px}
+.searchwrap{padding:0 14px 16px}.searchwrap input{width:100%;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:white;outline:none}
+.section{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--muted);padding:5px 20px 12px}
+.newchat{display:flex;gap:7px;padding:0 14px 14px}.newchat input{min-width:0;flex:1;padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;color:white}.newchat button{border:0;border-radius:11px;background:var(--purple);color:white;padding:0 14px;font-weight:800}
+.people{padding:0 8px;overflow:auto;flex:1}.person{width:100%;display:flex;gap:11px;align-items:center;text-align:left;padding:12px;border:0;border-radius:12px;background:transparent;color:inherit}.person.active,.person:hover{background:#261e34}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#8b68c5,#3a2b50);font-weight:800}.personinfo{min-width:0;flex:1}.personname{font-weight:700;font-size:13px}.preview{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot{border-top:1px solid var(--line);padding:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}.foot span{overflow-wrap:anywhere}.foot button{border:1px solid var(--line);background:#211a2d;color:#eee;padding:8px 10px;border-radius:10px}
+.chat{display:flex;flex-direction:column}.chathead{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}.chathead .meta{flex:1}.chathead strong{display:block}.chathead small{color:var(--muted)}.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:25px clamp(14px,4vw,45px)}.welcome{margin:auto;text-align:center;max-width:400px;padding:30px}.welcome .emoji{font-size:44px}.welcome h2{font-size:22px;margin:12px 0 5px}.welcome p{font-size:13px;color:var(--muted)}
+.bubble{max-width:min(78%,500px);padding:11px 14px;border-radius:16px;background:#251e31;border:1px solid #3a3048;align-self:flex-start;overflow-wrap:anywhere;font-size:13px}.bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#7650bd,#6540a7);border:0;border-bottom-right-radius:5px}.bubble time{display:block;text-align:right;font-size:9px;opacity:.7;margin-top:4px}
+.composer{display:flex;gap:9px;padding:14px;border-top:1px solid var(--line)}.composer input{flex:1;min-width:0;padding:13px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:white;outline:none}.composer button{width:48px;border:0;border-radius:12px;background:var(--purple);color:white;font-size:19px}
+.notice{padding:12px;margin:10px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+@media(max-width:760px){#app{display:block;padding:0}.panel{border:0;border-radius:0;min-height:100dvh}.chat{display:none}#app.chat-open .sidebar{display:none}#app.chat-open .chat{display:flex}.back{display:inline-block!important}.foot{padding-bottom:max(14px,env(safe-area-inset-bottom))}.composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
+.back{display:none;background:#251e31;color:white;border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+</style>
 </head>
 <body>
-  <section class="auth-screen" id="authScreen"><form class="auth-card" id="authForm"><div class="logo">Q</div><h1>Welcome to QuickChat</h1><p>Create an account or sign in to continue.</p><input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required><input id="authPassword" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6" required><div class="auth-actions"><button type="submit" id="signInBtn">Sign in</button><button type="button" class="secondary" id="signUpBtn">Create account</button></div><div class="auth-error" id="authError" role="status"></div></form></section>
-  <main class="app" id="app" hidden>
-    <aside class="sidebar">
-      <div class="brand"><div class="logo">Q</div><div><strong>QuickChat</strong><small>Connect. Chat. Stay close.</small></div></div>
-      <label class="search"><span>⌕</span><input id="search" placeholder="Search conversations" autocomplete="off"></label>
-      <div class="section-label">YOUR CONVERSATIONS</div>
-      <div class="people" id="people"></div>
-      <div class="sidebar-foot"><span class="account" id="accountEmail">Signed in</span><button class="signout" id="signOutBtn">Sign out</button></div>
-    </aside>
-    <section class="chat">
-      <header class="chat-head">
-        <button class="icon-btn back" id="back" aria-label="Back">‹</button>
-        <div class="avatar" id="headAvatar">M</div><div class="meta"><strong id="headName">Maya Chen</strong><span class="online" id="headStatus">● Online</span></div>
-        <button class="icon-btn" aria-label="More options">⋯</button>
-      </header>
-      <div class="messages" id="messages" aria-live="polite"></div>
-      <form class="composer" id="composer"><input id="messageInput" placeholder="Write a message..." autocomplete="off" maxlength="1000"><button class="send" aria-label="Send message">➤</button></form>
-    </section>
-  </main>
-  <script src="./supabase-config.js"></script>
-  <script>
-  (() => {
-    const client = window.supabase.createClient(QUICKCHAT_SUPABASE_URL, QUICKCHAT_SUPABASE_ANON_KEY);
-    const $ = id => document.getElementById(id);
-    const authScreen=$("authScreen"), authError=$("authError"), emailInput=$("authEmail"), passwordInput=$("authPassword");
-    let user=null, chats=[], activeId=null, messageChannel=null, loading=false;
-
-    function showSignedOut(){
-      user=null;
-      $("app").hidden=true;
-      $("app").style.display="none";
-      authScreen.hidden=false;
-      authScreen.style.display="grid";
-    }
-    function showSignedIn(u){
-      if(!u)return;
-      user=u;
-      authScreen.hidden=true;
-      authScreen.style.display="none";
-      $("app").hidden=false;
-      $("app").style.display="";
-      $("accountEmail").textContent=u.email||"Signed in";
-      $("people").innerHTML='<div class="notice">Signed in. Loading your conversations…</div>';
-      $("messages").innerHTML='<div class="welcome"><div class="big">💜</div><h1>Welcome to QuickChat</h1><p>Your account is connected. Find someone by username to start chatting.</p></div>';
-      $("composer").hidden=true;
-    }
-
-    const signInBtn=$("signInBtn"), signUpBtn=$("signUpBtn");
-    function setAuthBusy(busy,label){
-      signInBtn.disabled=busy; signUpBtn.disabled=busy;
-      signInBtn.textContent=busy?label:"Sign in";
-      signUpBtn.textContent=busy?"Please wait…":"Create account";
-    }
-    function showAuthError(error){
-      const message=error?.message||String(error||"Unknown error");
-      authError.textContent=message;
-      console.error("QuickChat authentication:",error);
-    }
-    $("authForm").addEventListener("submit",async e=>{
-      e.preventDefault();
-      const email=emailInput.value.trim(), password=passwordInput.value;
-      if(!email||!emailInput.checkValidity()){authError.textContent="Please enter a valid email address.";emailInput.focus();return;}
-      if(password.length<6){authError.textContent="Password must be at least 6 characters.";passwordInput.focus();return;}
-      setAuthBusy(true,"Signing in…"); authError.textContent="Connecting securely…";
-      try{
-        const {data,error}=await client.auth.signInWithPassword({email,password});
-        if(error) throw error;
-        if(data?.session){authError.textContent="Signed in successfully.";showSignedIn(data.session.user);}
-        else authError.textContent="Sign-in completed, but no session was returned. Please try again.";
-      }catch(error){showAuthError(error);}
-      finally{setAuthBusy(false);}
-    });
-    signUpBtn.addEventListener("click",async()=>{
-      const email=emailInput.value.trim(),password=passwordInput.value;
-      if(!email||!emailInput.checkValidity()){authError.textContent="Please enter a valid email address first.";emailInput.focus();return;}
-      if(password.length<6){authError.textContent="Password must be at least 6 characters.";passwordInput.focus();return;}
-      setAuthBusy(true,"Creating account…"); authError.textContent="Creating your account…";
-      try{
-        const {data,error}=await client.auth.signUp({email,password});
-        if(error) throw error;
-        authError.textContent=data?.session?"Account created. You are now signed in.":"Account exists or was created. Check your inbox and Spam folder for a confirmation email, then sign in.";
-        if(data?.session&&data.user)showSignedIn(data.user);
-      }catch(error){showAuthError(error);}
-      finally{setAuthBusy(false);}
-    });
-    (async()=>{
-      try{
-        const {data,error}=await client.auth.getSession();
-        if(error) throw error;
-        if(data?.session?.user) showSignedIn(data.session.user);
-      }catch(error){showAuthError(error);}
-    })();
-    $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();});
-    client.auth.onAuthStateChange((event,session)=>{
-      if(session?.user){
-        showSignedIn(session.user);
-        if(event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="TOKEN_REFRESHED") setTimeout(loadChats,0);
-      } else if(event==="SIGNED_OUT"){
-        if(messageChannel)client.removeChannel(messageChannel);
-        messageChannel=null;chats=[];activeId=null;
-        showSignedOut();
-      }
-    });
-
-    // Add a simple username-based new-chat control.
-    const newChat=document.createElement("div");
-    newChat.style.cssText="display:flex;gap:7px;padding:0 16px 12px";
-    newChat.innerHTML='<input id="newChatName" placeholder="Find username…" style="min-width:0;flex:1;background:#1d172b;border:1px solid #30263f;border-radius:11px;padding:10px;color:#fff"><button id="newChatBtn" style="border:0;border-radius:11px;padding:0 12px;background:#8956df;color:#fff;font-weight:700">＋</button>';
-    $("people").before(newChat);
-    $("newChatBtn").addEventListener("click",startChat);
-    $("newChatName").addEventListener("keydown",e=>{if(e.key==="Enter")startChat();});
-
-    function initials(name){return (name||"?").trim().slice(0,1).toUpperCase();}
-    function timeLabel(value){return new Date(value).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});}
-    async function loadChats(){
-      if(!user)return;
-      $("people").innerHTML='<div class="notice">Loading your conversations…</div>';
-      const {data:members,error:mErr}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);
-      if(mErr){$("people").textContent="Could not load chats: "+mErr.message;return;}
-      const ids=[...new Set((members||[]).map(x=>x.conversation_id))];
-      if(!ids.length){chats=[];activeId=null;renderPeople();renderEmpty();return;}
-      const [{data:conversations,error:cErr},{data:participants,error:pErr}]=await Promise.all([
-        client.from("conversations").select("id,created_at").in("id",ids),
-        client.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids)
-      ]);
-      if(cErr||pErr){$("people").textContent="Could not load conversations: "+(cErr||pErr).message;return;}
-      const peerIds=[...new Set((participants||[]).filter(x=>x.user_id!==user.id).map(x=>x.user_id))];
-      let profiles=[];
-      if(peerIds.length){const result=await client.from("profiles").select("id,username").in("id",peerIds);if(result.error){$("people").textContent="Could not load profiles: "+result.error.message;return;}profiles=result.data||[];}
-      chats=(conversations||[]).map(conv=>{
-        const peer=(participants||[]).find(x=>x.conversation_id===conv.id&&x.user_id!==user.id);
-        const profile=profiles.find(x=>x.id===peer?.user_id);
-        return {id:conv.id,name:profile?.username||"QuickChat user",initial:initials(profile?.username),created_at:conv.created_at,preview:"No messages yet",time:""};
-      }).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-      renderPeople();
-      if(activeId&&!chats.some(x=>x.id===activeId))activeId=null;
-      if(!activeId&&chats.length)activeId=chats[0].id;
-      if(activeId)await openChat(activeId);else renderEmpty();
-    }
-    function renderPeople(){
-      const q=$("search").value.toLowerCase();$("people").innerHTML="";
-      const visible=chats.filter(p=>p.name.toLowerCase().includes(q)||p.preview.toLowerCase().includes(q));
-      if(!visible.length){$("people").innerHTML='<div class="notice">No chats yet. Search a username above to start one.</div>';return;}
-      visible.forEach(p=>{
-        const b=document.createElement("button");b.className="person"+(p.id===activeId?" active":"");
-        const av=document.createElement("div");av.className="avatar";av.textContent=p.initial;
-        const info=document.createElement("div");info.className="person-info";
-        const top=document.createElement("div");top.className="person-top";
-        const name=document.createElement("span");name.className="person-name";name.textContent=p.name;
-        const time=document.createElement("span");time.className="time";time.textContent=p.time;
-        const preview=document.createElement("div");preview.className="preview";preview.textContent=p.preview;
-        top.append(name,time);info.append(top,preview);b.append(av,info);b.onclick=()=>openChat(p.id);$("people").append(b);
-      });
-    }
-    function renderEmpty(){
-      $("headName").textContent="QuickChat";$("headAvatar").textContent="Q";$("headStatus").textContent="● Ready";
-      $("messages").innerHTML='<div class="welcome"><div class="big">💜</div><h1>Your chats start here</h1><p>Search for someone’s username above to start a private conversation.</p></div>';
-      $("composer").hidden=true;
-    }
-    async function openChat(id){
-      activeId=id;renderPeople();$("app").classList.add("show-chat");$("composer").hidden=false;
-      const chat=chats.find(x=>x.id===id);if(!chat)return;
-      $("headName").textContent=chat.name;$("headAvatar").textContent=chat.initial;$("headStatus").textContent="● QuickChat";
-      $("messages").innerHTML='<div class="day">LOADING MESSAGES…</div>';
-      if(messageChannel){await client.removeChannel(messageChannel);messageChannel=null;}
-      await loadMessages(id);
-      messageChannel=client.channel("messages-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+id},payload=>{
-        if(activeId===id)appendMessage(payload.new);
-        const item=chats.find(x=>x.id===id);if(item){item.preview=payload.new.content;item.time=timeLabel(payload.new.created_at);renderPeople();}
-      }).subscribe();
-    }
-    function appendMessage(m){
-      const el=document.createElement("div");el.className="bubble"+(m.sender_id===user.id?" mine":"");
-      const body=document.createElement("span");body.textContent=m.content;
-      const time=document.createElement("small");time.textContent=timeLabel(m.created_at);
-      el.append(body,time);$("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;
-    }
-    async function loadMessages(id){
-      const {data,error}=await client.from("messages").select("id,sender_id,content,created_at").eq("conversation_id",id).order("created_at",{ascending:true});
-      if(error){$("messages").textContent="Could not load messages: "+error.message;return;}
-      $("messages").innerHTML="";
-      if(!data?.length){$("messages").innerHTML='<div class="welcome"><div class="big">👋</div><h1>Say hello!</h1><p>This is the beginning of your conversation.</p></div>';return;}
-      data.forEach(appendMessage);
-    }
-    async function startChat(){
-      const username=$("newChatName").value.trim();if(!username)return;
-      $("newChatBtn").disabled=true;$("newChatBtn").textContent="…";
-      const {data:matches,error}=await client.from("profiles").select("id,username").ilike("username",username).neq("id",user.id).limit(1);
-      if(error){alert("Could not search users: "+error.message);}
-      else if(!matches?.length){alert("No user found. Ask them to create an account first and check their username.");}
-      else{
-        const {data:conversationId,error:createError}=await client.rpc("create_direct_conversation",{other_user_id:matches[0].id});
-        if(createError)alert("Could not start chat: "+createError.message);
-        else{$("newChatName").value="";await loadChats();await openChat(conversationId);}
-      }
-      $("newChatBtn").disabled=false;$("newChatBtn").textContent="＋";
-    }
-    $("composer").addEventListener("submit",async e=>{
-      e.preventDefault();const input=$("messageInput"),content=input.value.trim();if(!content||!activeId||!user)return;
-      input.disabled=true;
-      const {error}=await client.from("messages").insert({conversation_id:activeId,sender_id:user.id,content});
-      input.disabled=false;
-      if(error){alert("Message not sent: "+error.message);return;}
-      input.value="";
-    });
-    $("search").addEventListener("input",renderPeople);
-    $("back").onclick=()=>$("app").classList.remove("show-chat");
-    renderEmpty();
-    if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-  })();
-  </script>
+<section class="screen auth" id="authScreen">
+ <form class="auth-card" id="authForm">
+  <div class="logo">Q</div><h1>Welcome to QuickChat</h1><p class="sub">Sign in to continue or create your free account.</p>
+  <input class="field" id="email" type="email" placeholder="Email address" autocomplete="email" required>
+  <input class="field" id="password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6" required>
+  <div class="actions"><button class="btn" id="signIn" type="submit">Sign in</button><button class="btn secondary" id="signUp" type="button">Create account</button></div>
+  <div class="status" id="authStatus" role="status" aria-live="polite"></div>
+ </form>
+</section>
+<main id="app" hidden>
+ <aside class="panel sidebar">
+  <div class="brand"><div class="logo">Q</div><div><strong>QuickChat</strong><small>Connect. Chat. Stay close.</small></div></div>
+  <div class="searchwrap"><input id="search" placeholder="Search your chats…" autocomplete="off"></div>
+  <div class="section">YOUR CONVERSATIONS</div>
+  <div class="newchat"><input id="username" placeholder="Find username…" autocomplete="off"><button id="newChat" type="button">＋</button></div>
+  <div class="people" id="people"><div class="notice">Your conversations will appear here.</div></div>
+  <div class="foot"><span id="signedEmail">Signed in</span><button id="signOut" type="button">Sign out</button></div>
+ </aside>
+ <section class="panel chat">
+  <header class="chathead"><button class="back" id="back" type="button">‹ Back</button><div class="avatar" id="chatAvatar">Q</div><div class="meta"><strong id="chatName">QuickChat</strong><small id="chatStatus">Your private messages</small></div></header>
+  <div class="messages" id="messages"><div class="welcome"><div class="emoji">💜</div><h2>Welcome to QuickChat</h2><p>Find someone by their username to start a private conversation.</p></div></div>
+  <form class="composer" id="composer"><input id="message" placeholder="Write a message…" maxlength="1000" autocomplete="off"><button type="submit" aria-label="Send">➤</button></form>
+ </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const authScreen=$("authScreen"),app=$("app"),authStatus=$("authStatus");
+ let client=null,user=null,chats=[],activeId=null,channel=null,authReady=false;
+ const say=(message,good=false)=>{authStatus.textContent=message;authStatus.className="status"+(good?" good":"");};
+ function enter(u){
+  if(!u)return;
+  user=u;authReady=true;
+  authScreen.hidden=true;app.hidden=false;
+  $("signedEmail").textContent=u.email||"Signed in";
+  $("messages").innerHTML='<div class="welcome"><div class="emoji">💜</div><h2>Welcome to QuickChat</h2><p>Find someone by their username to start a private conversation.</p></div>';
+  $("composer").hidden=true;
+  loadChats();
+ }
+ function leave(){
+  user=null;chats=[];activeId=null;authScreen.hidden=false;app.hidden=true;
+  if(channel){client.removeChannel(channel);channel=null;}
+ }
+ function fail(where,error){console.error(where,error);const msg=error?.message||String(error);if(!user)say(where+": "+msg);else $("people").innerHTML='<div class="notice">'+where+": "+msg+'</div>';}
+ async function init(){
+  if(!window.supabase?.createClient){say("Could not load the sign-in service. Check your internet connection and refresh.");return;}
+  if(typeof QUICKCHAT_SUPABASE_URL==="undefined"||typeof QUICKCHAT_SUPABASE_ANON_KEY==="undefined"){say("App configuration is missing. Please contact the app developer.");return;}
+  client=window.supabase.createClient(QUICKCHAT_SUPABASE_URL,QUICKCHAT_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  $("authForm").addEventListener("submit",async e=>{
+   e.preventDefault();const email=$("email").value.trim(),password=$("password").value;
+   $("signIn").disabled=true;$("signUp").disabled=true;say("Signing in securely…");
+   try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;if(data.session?.user){say("Signed in successfully.",true);enter(data.session.user);}else say("No session was returned. Please try again.");}
+   catch(error){fail("Sign in failed",error);}
+   finally{$("signIn").disabled=false;$("signUp").disabled=false;}
+  });
+  $("signUp").addEventListener("click",async()=>{
+   const email=$("email").value.trim(),password=$("password").value;
+   if(!email||password.length<6){say("Enter a valid email and a password of at least 6 characters.");return;}
+   $("signIn").disabled=true;$("signUp").disabled=true;say("Creating your account…");
+   try{const {data,error}=await client.auth.signUp({email,password});if(error)throw error;if(data.session?.user)enter(data.session.user);else say("Account request complete. Check your email for a confirmation link, then sign in.",true);}
+   catch(error){fail("Sign up failed",error);}
+   finally{$("signIn").disabled=false;$("signUp").disabled=false;}
+  });
+  $("signOut").addEventListener("click",async()=>{const {error}=await client.auth.signOut();if(error)fail("Sign out failed",error);});
+  client.auth.onAuthStateChange((event,session)=>{
+   if(session?.user){if(!user||user.id!==session.user.id)enter(session.user);}
+   else if(event==="SIGNED_OUT"){leave();}
+  });
+  try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user)enter(data.session.user);}
+  catch(error){fail("Session check failed",error);}
+ }
+ function initials(s){return (s||"?").trim().slice(0,1).toUpperCase();}
+ function timeLabel(s){return new Date(s).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}
+ async function loadChats(){
+  if(!user||!client)return;
+  $("people").innerHTML='<div class="notice">Loading conversations…</div>';
+  try{
+   const {data:members,error}=await client.from("conversation_members").select("conversation_id").eq("user_id",user.id);if(error)throw error;
+   const ids=[...new Set((members||[]).map(x=>x.conversation_id))];
+   if(!ids.length){chats=[];renderPeople();showEmpty();return;}
+   const [{data:conversations,error:cError},{data:participants,error:pError}]=await Promise.all([
+    client.from("conversations").select("id,created_at").in("id",ids),
+    client.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids)
+   ]);if(cError)throw cError;if(pError)throw pError;
+   const peers=[...new Set((participants||[]).filter(x=>x.user_id!==user.id).map(x=>x.user_id))];
+   let profiles=[];if(peers.length){const p=await client.from("profiles").select("id,username").in("id",peers);if(p.error)throw p.error;profiles=p.data||[];}
+   chats=(conversations||[]).map(c=>{const peer=(participants||[]).find(x=>x.conversation_id===c.id&&x.user_id!==user.id);const profile=profiles.find(x=>x.id===peer?.user_id);return{id:c.id,name:profile?.username||"QuickChat user",preview:"Open conversation",created_at:c.created_at};}).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+   renderPeople();if(activeId&&chats.some(c=>c.id===activeId))await openChat(activeId);else showEmpty();
+  }catch(error){fail("Could not load conversations",error);}
+ }
+ function renderPeople(){
+  const q=$("search").value.toLowerCase();$("people").innerHTML="";
+  const list=chats.filter(c=>c.name.toLowerCase().includes(q));
+  if(!list.length){$("people").innerHTML='<div class="notice">No conversations yet. Enter another user’s username above to start one.</div>';return;}
+  list.forEach(c=>{const b=document.createElement("button");b.className="person"+(c.id===activeId?" active":"");const a=document.createElement("div");a.className="avatar";a.textContent=initials(c.name);const info=document.createElement("div");info.className="personinfo";const name=document.createElement("div");name.className="personname";name.textContent=c.name;const prev=document.createElement("div");prev.className="preview";prev.textContent=c.preview;info.append(name,prev);b.append(a,info);b.onclick=()=>openChat(c.id);$("people").append(b);});
+ }
+ function showEmpty(){
+  activeId=null;$("chatName").textContent="QuickChat";$("chatAvatar").textContent="Q";$("chatStatus").textContent="Your private messages";
+  $("messages").innerHTML='<div class="welcome"><div class="emoji">💜</div><h2>Your chats start here</h2><p>Enter a username on the left to start a private conversation.</p></div>';$("composer").hidden=true;
+ }
+ async function openChat(id){
+  const c=chats.find(x=>x.id===id);if(!c)return;activeId=id;renderPeople();app.classList.add("chat-open");
+  $("chatName").textContent=c.name;$("chatAvatar").textContent=initials(c.name);$("chatStatus").textContent="Private conversation";$("composer").hidden=false;
+  $("messages").innerHTML='<div class="notice">Loading messages…</div>';
+  if(channel){await client.removeChannel(channel);channel=null;}
+  await loadMessages(id);
+  channel=client.channel("qc-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+id},payload=>{if(activeId===id)appendMessage(payload.new);}).subscribe();
+ }
+ function appendMessage(m){
+  const el=document.createElement("div");el.className="bubble"+(m.sender_id===user.id?" mine":"");const body=document.createElement("span");body.textContent=m.content;const time=document.createElement("time");time.textContent=timeLabel(m.created_at);el.append(body,time);$("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;
+ }
+ async function loadMessages(id){
+  try{const {data,error}=await client.from("messages").select("id,sender_id,content,created_at").eq("conversation_id",id).order("created_at",{ascending:true});if(error)throw error;$("messages").innerHTML="";if(!data?.length){$("messages").innerHTML='<div class="welcome"><div class="emoji">👋</div><h2>Say hello!</h2><p>This is the beginning of your conversation.</p></div>';return;}data.forEach(appendMessage);}
+  catch(error){$("messages").innerHTML="";const n=document.createElement("div");n.className="notice";n.textContent="Could not load messages: "+(error.message||error);$("messages").append(n);}
+ }
+ async function startChat(){
+  if(!user)return;const username=$("username").value.trim();if(!username)return;
+  const button=$("newChat");button.disabled=true;button.textContent="…";
+  try{const {data:matches,error}=await client.from("profiles").select("id,username").ilike("username",username).neq("id",user.id).limit(1);if(error)throw error;if(!matches?.length)throw new Error("No account found with that username. Ask them to sign up first.");
+   const {data:id,error:createError}=await client.rpc("create_direct_conversation",{other_user_id:matches[0].id});if(createError)throw createError;
+   $("username").value="";await loadChats();await openChat(id);
+  }catch(error){alert(error.message||String(error));}
+  finally{button.disabled=false;button.textContent="＋";}
+ }
+ $("newChat").addEventListener("click",startChat);$("username").addEventListener("keydown",e=>{if(e.key==="Enter")startChat();});
+ $("search").addEventListener("input",renderPeople);$("back").addEventListener("click",()=>app.classList.remove("chat-open"));
+ $("composer").addEventListener("submit",async e=>{
+  e.preventDefault();const input=$("message"),content=input.value.trim();if(!content||!activeId||!user)return;
+  input.disabled=true;try{const {error}=await client.from("messages").insert({conversation_id:activeId,sender_id:user.id,content});if(error)throw error;input.value="";}catch(error){alert("Message not sent: "+(error.message||error));}finally{input.disabled=false;input.focus();}
+ });
+ init();
+ if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(reg=>reg.update())).catch(()=>{});window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+})();
+</script>
 </body>
 </html>
